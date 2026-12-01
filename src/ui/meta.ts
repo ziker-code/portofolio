@@ -41,6 +41,8 @@ export function pageMeta({
   if (image) {
     tags.push(
       { property: "og:image", content: image },
+      { property: "og:image:secure_url", content: image },
+      { property: "og:image:type", content: "image/jpeg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "Meja kerja 3D Ziker dengan lengan robot" },
