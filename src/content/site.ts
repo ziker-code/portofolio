@@ -47,7 +47,7 @@ export const site = {
    * Alamat situs yang tayang, tanpa garis miring di akhir (ganti bila memakai domain
    * sendiri). Dipakai untuk preview tautan (gambar OG), canonical, dan sitemap.xml.
    */
-  url: "https://portofolio.zikrabaer.workers.dev",
+  url: "https://ziker.my.id",
 
   /**
    * Access key Web3Forms (https://web3forms.com, gratis). Key ini memang dirancang

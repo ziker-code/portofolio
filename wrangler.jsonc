@@ -4,10 +4,16 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "portofolio",
   "compatibility_date": "2026-11-27",
+  // domain sendiri (dicatat di sini agar tidak hilang saat deploy);
+  // portofolio.zikrabaer.workers.dev tetap aktif
+  "routes": [
+    { "pattern": "ziker.my.id", "custom_domain": true },
+    { "pattern": "www.ziker.my.id", "custom_domain": true },
+  ],
   "assets": {
     "directory": "./build/client",
     "not_found_handling": "404-page",
-    // /proyek disajikan dari proyek/index.html tanpa redirect ke /proyek/
+    // /projects disajikan dari projects/index.html tanpa redirect ke /projects/
     "html_handling": "drop-trailing-slash",
   },
 }
