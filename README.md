@@ -20,12 +20,12 @@ npm run dev        # http://localhost:5173
 | `npm run lint`      | ESLint                                              |
 | `npm run format`    | Prettier                                            |
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare Workers, aset statis)
 
-Hubungkan repo ini di Cloudflare Pages dengan pengaturan:
+Proyek Cloudflare `portofolio` terhubung ke repo ini dengan pengaturan:
 
 - Build command: `npm run build`
-- Build output directory: `build/client`
+- Deploy command: `npx wrangler deploy`
 - Environment variable: `NODE_VERSION = 24`
 
-Setiap push ke `main` menjadi produksi, dan setiap branch atau PR mendapat URL preview sendiri.
+[`wrangler.jsonc`](wrangler.jsonc) menyajikan `build/client` sebagai situs statis murni, tanpa kode server. Setiap push ke `main` otomatis ter-deploy.

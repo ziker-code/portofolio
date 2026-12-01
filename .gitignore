@@ -14,3 +14,4 @@ reference/*.jpg
 
 # pengaturan lokal Claude Code
 .claude/
+.wrangler/

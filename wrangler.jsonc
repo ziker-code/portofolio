@@ -1,0 +1,11 @@
+// Deploy ke Cloudflare Workers sebagai situs statis murni (tanpa kode server).
+// Adanya file ini mencegah `wrangler deploy` mengubah proyek menjadi aplikasi SSR.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "portofolio",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./build/client",
+    "not_found_handling": "single-page-application",
+  },
+}
