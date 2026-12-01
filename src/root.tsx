@@ -7,6 +7,7 @@ import crimsonLatin from "@fontsource-variable/crimson-pro/files/crimson-pro-lat
 import monoLatin from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import type { ReactNode } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { site } from "~/content/site";
 
 // font latin di-preload agar teks tidak berganti font setelah tampil
 export const links = () =>
@@ -33,6 +34,14 @@ export function Layout({ children }: { children: ReactNode }) {
         {children}
         <ScrollRestoration />
         <Scripts />
+        {/* Cloudflare Web Analytics: tanpa cookie, hanya aktif bila token diisi */}
+        {site.analyticsToken && (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: site.analyticsToken })}
+          />
+        )}
       </body>
     </html>
   );

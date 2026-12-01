@@ -430,6 +430,16 @@ body {
 .send:hover {
   background: rgba(240, 138, 75, 0.25);
 }
+.send:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.out-sent {
+  color: #7fe0a0;
+}
+.out-failed {
+  color: #ffb4a0;
+}
 .out {
   font-size: 16px;
   color: var(--soft);

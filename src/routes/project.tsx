@@ -6,10 +6,14 @@ import { Media, PageTitle, rise } from "~/ui/parts";
 import NotFound from "./not-found";
 import type { Route } from "./+types/project";
 
-export function meta({ params }: Route.MetaArgs) {
+export function meta({ params, location }: Route.MetaArgs) {
   const p = projectBySlug(params.slug);
-  if (!p) return pageMeta({ title: titleFor("tidak ditemukan") });
-  return pageMeta({ title: titleFor(p.title), description: p.summary });
+  if (!p)
+    return [
+      ...pageMeta({ title: titleFor("tidak ditemukan") }),
+      { name: "robots", content: "noindex" },
+    ];
+  return pageMeta({ title: titleFor(p.title), description: p.summary, path: location.pathname });
 }
 
 export default function ProjectDetail({ params }: Route.ComponentProps) {

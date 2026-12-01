@@ -39,7 +39,27 @@ export const site = {
   /** TODO(ziker): ganti dengan email yang ingin ditampilkan publik */
   email: "email@contoh.com",
   socials: [{ label: "github", href: "https://github.com/ziker-code" }] as Link[],
+
+  /**
+   * TODO(ziker): alamat situs yang tayang, tanpa garis miring di akhir
+   * (mis. "https://portofolio.namaakun.workers.dev" atau domain sendiri).
+   * Dipakai untuk preview tautan (gambar OG), canonical, dan sitemap.xml.
+   */
+  url: "",
+
+  /**
+   * TODO(ziker): access key Web3Forms (https://web3forms.com, gratis). Key ini memang
+   * dirancang untuk ditaruh di kode situs; pesan dikirim ke email saat mendaftar.
+   * Selama kosong, form menampilkan email di atas sebagai cadangan.
+   */
+  formAccessKey: "",
+
+  /** Opsional: token Cloudflare Web Analytics (tanpa cookie). Kosong = tidak aktif. */
+  analyticsToken: "",
 };
+
+/** Alamat absolut untuk sebuah path, atau null bila site.url belum diisi. */
+export const absoluteUrl = (path: string) => (site.url ? `${site.url}${path}` : null);
 
 /** Isi halaman /home. */
 export const home = {

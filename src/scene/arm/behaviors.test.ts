@@ -8,6 +8,7 @@ import {
   requestPress,
   startle,
   step,
+  wave,
 } from "./behaviors";
 
 const input = (over: Partial<Input> = {}): Input => ({
@@ -131,5 +132,13 @@ describe("state machine lengan", () => {
     requestPress(p, KEY);
     startle(p);
     expect(p.state).toBe("press");
+  });
+
+  it("lambaian konfirmasi lalu kembali mengikuti kursor", () => {
+    const b = createBrain();
+    wave(b);
+    expect(b.state).toBe("bye");
+    run(b, 2.5, input({ pageOpen: true }));
+    expect(b.state).not.toBe("bye");
   });
 });

@@ -1,8 +1,26 @@
+import type { MetaArgs } from "react-router";
 import { about } from "~/content/about";
+import { site } from "~/content/site";
 import { pageMeta, titleFor } from "~/ui/meta";
 import { PageTitle, rise } from "~/ui/parts";
 
-export const meta = () => pageMeta({ title: titleFor("tentang"), description: about.lead });
+export const meta = ({ location }: MetaArgs) => [
+  ...pageMeta({ title: titleFor("tentang"), description: about.lead, path: location.pathname }),
+  // data terstruktur Person untuk mesin pencari
+  {
+    "script:ld+json": {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: "Ziker",
+      ...(site.url ? { url: site.url } : {}),
+      jobTitle: about.spec.find(([k]) => k === "peran")?.[1],
+      affiliation: { "@type": "CollegeOrUniversity", name: "IPB University" },
+      address: { "@type": "PostalAddress", addressLocality: "Bogor", addressCountry: "ID" },
+      knowsAbout: about.tools,
+      sameAs: site.socials.map((s) => s.href),
+    },
+  },
+];
 
 export default function About() {
   return (

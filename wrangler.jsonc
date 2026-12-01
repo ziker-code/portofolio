@@ -7,5 +7,7 @@
   "assets": {
     "directory": "./build/client",
     "not_found_handling": "404-page",
+    // /proyek disajikan dari proyek/index.html tanpa redirect ke /proyek/
+    "html_handling": "drop-trailing-slash",
   },
 }

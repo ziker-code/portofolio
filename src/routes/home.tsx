@@ -1,9 +1,11 @@
+import type { MetaArgs } from "react-router";
 import { Link } from "react-router";
 import { home } from "~/content/site";
 import { pageMeta, titleFor } from "~/ui/meta";
 import { PageTitle, rise } from "~/ui/parts";
 
-export const meta = () => pageMeta({ title: titleFor("home"), description: home.lead });
+export const meta = ({ location }: MetaArgs) =>
+  pageMeta({ title: titleFor("home"), description: home.lead, path: location.pathname });
 
 export default function Home() {
   return (

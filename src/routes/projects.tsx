@@ -1,3 +1,4 @@
+import type { MetaArgs } from "react-router";
 import { Link } from "react-router";
 import { orderedProjects } from "~/content/projects";
 import { pageMeta, titleFor } from "~/ui/meta";
@@ -5,7 +6,8 @@ import { Media, PageTitle, rise } from "~/ui/parts";
 
 const LEAD = "beberapa hal yang sudah dan sedang kubangun.";
 
-export const meta = () => pageMeta({ title: titleFor("proyek"), description: LEAD });
+export const meta = ({ location }: MetaArgs) =>
+  pageMeta({ title: titleFor("proyek"), description: LEAD, path: location.pathname });
 
 export default function Projects() {
   return (

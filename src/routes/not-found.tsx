@@ -2,7 +2,10 @@ import { Link } from "react-router";
 import { pageMeta, titleFor } from "~/ui/meta";
 import { PageTitle, rise } from "~/ui/parts";
 
-export const meta = () => pageMeta({ title: titleFor("tidak ditemukan") });
+export const meta = () => [
+  ...pageMeta({ title: titleFor("tidak ditemukan") }),
+  { name: "robots", content: "noindex" },
+];
 
 export default function NotFound() {
   return (

@@ -1,40 +1,57 @@
+import type { MetaArgs } from "react-router";
 import { type FormEvent, useState } from "react";
 import { contact, site } from "~/content/site";
+import { type ContactErrors, sendContact, validateContact } from "~/lib/contactForm";
+import { useWorld } from "~/store/useWorld";
 import { pageMeta, titleFor } from "~/ui/meta";
 import { PageTitle, rise } from "~/ui/parts";
 
-export const meta = () => pageMeta({ title: titleFor("kontak"), description: contact.lead });
+export const meta = ({ location }: MetaArgs) =>
+  pageMeta({ title: titleFor("kontak"), description: contact.lead, path: location.pathname });
 
-type Errors = Partial<Record<"name" | "email" | "message", string>>;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function validate(f: FormData): Errors {
-  const e: Errors = {};
-  if (!String(f.get("name") ?? "").trim()) e.name = "nama wajib diisi";
-  const email = String(f.get("email") ?? "").trim();
-  if (!email) e.email = "email wajib diisi";
-  else if (!EMAIL_RE.test(email)) e.email = "format email belum benar";
-  if (!String(f.get("message") ?? "").trim()) e.message = "pesan wajib diisi";
-  return e;
-}
+type Errors = ContactErrors;
+type State = "idle" | "sending" | "sent" | "failed";
 
 export default function Contact() {
   const [errors, setErrors] = useState<Errors>({});
+  const [state, setState] = useState<State>("idle");
   const [status, setStatus] = useState("");
 
-  const onSubmit = (ev: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
-    const data = new FormData(ev.currentTarget);
+    if (state === "sending") return;
+    const form = ev.currentTarget;
+    const data = new FormData(form);
     // field jebakan: manusia tidak melihatnya, bot biasanya mengisinya
     if (String(data.get("website") ?? "")) return;
-    const e = validate(data);
+    const fields = {
+      name: String(data.get("name") ?? ""),
+      email: String(data.get("email") ?? ""),
+      message: String(data.get("message") ?? ""),
+    };
+    const e = validateContact(fields);
     setErrors(e);
     if (Object.keys(e).length) {
       setStatus("periksa lagi isian yang ditandai.");
       return;
     }
-    // Tahap 6: kirim ke layanan form gratis (Web3Forms/Formspree)
-    setStatus(`form belum tersambung ke email. sementara, kirim langsung ke ${site.email}.`);
+    setState("sending");
+    setStatus("sedang mengirim…");
+    const res = await sendContact(fields, site.formAccessKey);
+    if (res.ok) {
+      setState("sent");
+      setStatus("terkirim! terima kasih, aku akan membalas lewat email.");
+      form.reset();
+      // lengan robot di kejauhan melambai sebagai konfirmasi
+      useWorld.getState().requestWave();
+    } else {
+      setState("failed");
+      setStatus(
+        res.reason === "not-configured"
+          ? `form belum tersambung. kirim langsung ke ${site.email} ya.`
+          : `pesan gagal terkirim. coba lagi, atau kirim langsung ke ${site.email}.`,
+      );
+    }
   };
 
   const field = (name: keyof Errors) => ({
@@ -67,7 +84,7 @@ export default function Contact() {
         </label>
         <label>
           pesan
-          <textarea {...field("message")} required />
+          <textarea {...field("message")} required maxLength={5000} />
           {errors.message && (
             <span id="message-err" className="err">
               {errors.message}
@@ -78,10 +95,10 @@ export default function Contact() {
           website
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
-        <button className="send" type="submit">
-          kirim pesan
+        <button className="send" type="submit" disabled={state === "sending"}>
+          {state === "sending" ? "mengirim…" : "kirim pesan"}
         </button>
-        <p className="out" role="status">
+        <p className={`out out-${state}`} role="status">
           {status}
         </p>
       </form>

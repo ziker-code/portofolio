@@ -17,6 +17,7 @@ import {
   requestPress,
   startle,
   statusText,
+  wave,
   step,
   type ArmEvent,
 } from "./behaviors";
@@ -84,6 +85,7 @@ export default function RobotArm({ reducedMotion }: { reducedMotion: boolean }) 
   useEffect(
     () =>
       useWorld.subscribe((s, prev) => {
+        if (s.waveRequest !== prev.waveRequest) handle(wave(brain));
         if (s.pageOpen === prev.pageOpen) return;
         runtime.hoverKey = null;
         if (!s.pageOpen) handle(startle(brain));

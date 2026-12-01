@@ -21,6 +21,8 @@ type WorldState = {
   notice: string | null;
   /** progres pemuatan scene 0..100 (100 = tampil) */
   loadProgress: number;
+  /** naik setiap kali lengan diminta melambai (mis. pesan kontak terkirim) */
+  waveRequest: number;
 
   setStatus: (s: string) => void;
   setActive: (id: SectionId | null) => void;
@@ -29,6 +31,7 @@ type WorldState = {
   setPageOpen: (v: boolean) => void;
   setNotice: (v: string | null) => void;
   setLoadProgress: (v: number) => void;
+  requestWave: () => void;
   setOnPressed: (fn: ((id: SectionId) => void) | null) => void;
 };
 
@@ -41,6 +44,7 @@ export const useWorld = create<WorldState>((set) => ({
   pageOpen: false,
   notice: null,
   loadProgress: 0,
+  waveRequest: 0,
 
   setStatus: (status) => set({ status }),
   setActive: (active) => set({ active }),
@@ -50,5 +54,6 @@ export const useWorld = create<WorldState>((set) => ({
   setPageOpen: (pageOpen) => set({ pageOpen }),
   setNotice: (notice) => set({ notice }),
   setLoadProgress: (loadProgress) => set({ loadProgress }),
+  requestWave: () => set((s) => ({ waveRequest: s.waveRequest + 1 })),
   setOnPressed: (onPressed) => set({ onPressed }),
 }));

@@ -161,6 +161,13 @@ export function notifyMove(b: Brain): ArmEvent[] {
   return events;
 }
 
+/** Lambaian konfirmasi (mis. pesan terkirim). Diabaikan saat sedang menekan tombol. */
+export function wave(b: Brain): ArmEvent[] {
+  const events: ArmEvent[] = [];
+  if (b.state !== "press") enter(b, "bye", events);
+  return events;
+}
+
 /** Pengunjung kembali ke meja: lengan "kaget" sebentar lalu mengikuti kursor. */
 export function startle(b: Brain): ArmEvent[] {
   const events: ArmEvent[] = [];
