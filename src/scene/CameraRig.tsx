@@ -1,33 +1,44 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useMemo } from "react";
-import * as THREE from "three";
+import { useRef } from "react";
+import type * as THREE from "three";
+import { damp } from "~/lib/math";
+import { useWorld } from "~/store/useWorld";
+import { TRANSITION, TRANSITION_REDUCED, advance, cameraAt } from "./cameraPath";
+import { runtime } from "./runtime";
 
 /**
- * Kamera dekat meja. Pada layar sempit/portrait kamera mundur agar keempat tombol
- * tetap muat. Transisi jauh/dekat, drift, dan scroll ditambahkan di Tahap 3.
+ * Kamera mengikuti route: dekat meja di "/", menjauh (1,5 s, melengkung naik) saat
+ * halaman konten terbuka, mendekat lagi saat kembali. Masuk langsung ke URL halaman
+ * berarti kamera mulai dari posisi jauh tanpa animasi.
  */
-/** jarak kamera dekat ke titik pandang pada layar lebar */
-const NEAR_DIST = Math.hypot(6.0, 8.2 - 0.4);
-/** setengah lebar yang harus terlihat: empat tombol (±3,1) + sedikit ruang */
-const FIT_HALF_WIDTH = 3.5;
-
-export default function CameraRig() {
+export default function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
   const size = useThree((s) => s.size);
-  const look = useMemo(() => new THREE.Vector3(0, 0.9, 0.4), []);
-  const pos = useMemo(() => new THREE.Vector3(), []);
+  // posisi awal: langsung jauh bila scene dimuat di URL halaman
+  const t = useRef(useWorld.getState().pageOpen ? 1 : 0);
+  // scroll dihaluskan agar reset ke 0 (pindah/tutup halaman) tidak membuat kamera melompat
+  const scroll = useRef(0);
 
-  useFrame(({ camera, clock }) => {
-    const a = size.width / size.height;
-    // mundurkan kamera sampai lebar baris tombol (±FIT_HALF_WIDTH) muat secara horizontal
-    const fov = (camera as THREE.PerspectiveCamera).fov ?? 38;
-    const halfW = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * a * NEAR_DIST;
-    const m = Math.max(1, FIT_HALF_WIDTH / halfW);
-    pos.set(0, 6.0 * m, 8.2 * m);
-    // napas kamera yang sangat halus agar scene terasa hidup
-    pos.x += Math.sin(clock.elapsedTime * 0.12) * 0.12;
-    pos.y += Math.sin(clock.elapsedTime * 0.17) * 0.05;
-    camera.position.copy(pos);
-    camera.lookAt(look);
+  useFrame(({ camera, clock }, delta) => {
+    const target = useWorld.getState().pageOpen ? 1 : 0;
+    // delta dibatasi agar tab yang baru aktif lagi tidak melompat
+    t.current = advance(
+      t.current,
+      target,
+      Math.min(delta, 0.1),
+      reducedMotion ? TRANSITION_REDUCED : TRANSITION,
+    );
+    runtime.camT = t.current;
+    scroll.current += (runtime.pageScroll - scroll.current) * damp(6, Math.min(delta, 0.1));
+
+    const { pos, look } = cameraAt({
+      t: t.current,
+      aspect: size.width / size.height,
+      widthPx: size.width,
+      scroll: scroll.current,
+      time: clock.elapsedTime,
+    });
+    camera.position.set(pos.x, pos.y, pos.z);
+    (camera as THREE.PerspectiveCamera).lookAt(look.x, look.y, look.z);
   });
   return null;
 }

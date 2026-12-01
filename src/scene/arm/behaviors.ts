@@ -161,6 +161,14 @@ export function notifyMove(b: Brain): ArmEvent[] {
   return events;
 }
 
+/** Pengunjung kembali ke meja: lengan "kaget" sebentar lalu mengikuti kursor. */
+export function startle(b: Brain): ArmEvent[] {
+  const events: ArmEvent[] = [];
+  b.still = 0;
+  if (b.state !== "press") enter(b, "wake", events);
+  return events;
+}
+
 /**
  * Minta lengan menekan tombol. `fire: false` berarti tombol hanya ditekan sebagai
  * animasi (mis. pindah tab saat halaman sudah terbuka). Diabaikan bila sedang menekan.

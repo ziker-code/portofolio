@@ -20,6 +20,10 @@ export const runtime = {
   sleeping: false,
   /** detik sejak kursor terakhir bergerak */
   still: 0,
+  /** scrollTop halaman konten (px), ditulis oleh lapisan halaman */
+  pageScroll: 0,
+  /** kemajuan kamera 0 (dekat) .. 1 (jauh) */
+  camT: 0,
 };
 
 /** Batas area kursor di meja (PRD § Robotic arm). */

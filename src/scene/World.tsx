@@ -82,20 +82,11 @@ export default function World() {
   useEffect(() => () => setSceneReady(false), [setSceneReady]);
 
   return (
-    <Canvas
-      className="stage"
-      aria-hidden
-      shadows
-      flat
-      dpr={DPR[quality]}
-      gl={GL}
-      camera={CAMERA}
-      onCreated={() => setSceneReady(true)}
-    >
+    <Canvas className="stage" aria-hidden shadows flat dpr={DPR[quality]} gl={GL} camera={CAMERA}>
       <PerformanceMonitor onDecline={degrade} flipflops={3} onFallback={degrade} />
       {/* PCSS mengganti shader bayangan global, jadi hanya diputuskan sekali di awal */}
       {initial === "high" && <SoftShadows size={16} samples={10} focus={0.6} />}
-      <CameraRig />
+      <CameraRig reducedMotion={reducedMotion} />
       <Space quality={quality} />
       <Desk />
       <MenuKeys />

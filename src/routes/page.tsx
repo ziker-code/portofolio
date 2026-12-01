@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import { SECTIONS, sectionForPath } from "~/content/site";
+import { runtime } from "~/scene/runtime";
 import { useWorld } from "~/store/useWorld";
 
 /**
@@ -17,7 +18,11 @@ export default function PageLayout() {
   // halaman baru mulai dari atas
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
+    runtime.pageScroll = 0;
   }, [pathname]);
+
+  // kembali ke meja: scroll tidak lagi memundurkan kamera
+  useEffect(() => () => void (runtime.pageScroll = 0), []);
 
   // fokus ke tombol kembali setelah lapisan muncul (untuk pengguna keyboard)
   useEffect(() => {
@@ -34,7 +39,12 @@ export default function PageLayout() {
   }, [navigate]);
 
   return (
-    <div className="ui" ref={scroller}>
+    <div
+      className="ui"
+      ref={scroller}
+      // scroll halaman membuat kamera mundur sedikit lagi
+      onScroll={(e) => (runtime.pageScroll = e.currentTarget.scrollTop)}
+    >
       <div className="scrim" aria-hidden />
       <div className="col">
         <div className="unav">

@@ -6,6 +6,7 @@ import {
   createBrain,
   notifyMove,
   requestPress,
+  startle,
   step,
 } from "./behaviors";
 
@@ -116,5 +117,19 @@ describe("state machine lengan", () => {
     const events = run(b, 0.9, open);
     expect(b.state).not.toBe("bye");
     expect(events.some((e) => e.type === "pressed")).toBe(false);
+  });
+
+  it("kembali ke meja membuat lengan kaget lalu mengikuti kursor, kecuali sedang menekan", () => {
+    const b = createBrain();
+    run(b, 25, input({ pageOpen: true })); // tidur di halaman
+    startle(b);
+    expect(b.state).toBe("wake");
+    run(b, 0.7);
+    expect(b.state).toBe("follow");
+
+    const p = createBrain();
+    requestPress(p, KEY);
+    startle(p);
+    expect(p.state).toBe("press");
   });
 });

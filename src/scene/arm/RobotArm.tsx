@@ -15,6 +15,7 @@ import {
   isKeyDown,
   KEY_TOP,
   requestPress,
+  startle,
   statusText,
   step,
   type ArmEvent,
@@ -135,6 +136,29 @@ export default function RobotArm({ reducedMotion }: { reducedMotion: boolean }) 
       }
     }
   };
+
+  // lengan siap menerima permintaan tekan (sebelum ini, tombol HTML membuka halaman langsung)
+  useEffect(() => {
+    useWorld.getState().setSceneReady(true);
+    return () => useWorld.getState().setSceneReady(false);
+  }, []);
+
+  // pegangan debug saat development (dipakai untuk uji siklus di browser)
+  useEffect(() => {
+    if (import.meta.env.DEV) Object.assign(window, { __ziker: { brain, runtime } });
+  }, [brain]);
+
+  // halaman dibuka → lupakan hover; kembali ke meja → lengan kaget sebentar
+  useEffect(
+    () =>
+      useWorld.subscribe((s, prev) => {
+        if (s.pageOpen === prev.pageOpen) return;
+        runtime.hoverKey = null;
+        if (!s.pageOpen) handle(startle(brain));
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [brain],
+  );
 
   // permintaan tekan dari tombol 3D, tombol HTML, atau keyboard
   useEffect(
