@@ -15,3 +15,6 @@ reference/*.jpg
 # pengaturan lokal Claude Code
 .claude/
 .wrangler/
+
+# model mentah dari Blender (hasil akhir ada di public/models)
+tools/blender/out/

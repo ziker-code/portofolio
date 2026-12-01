@@ -1,12 +1,12 @@
-import { RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { SECTIONS } from "~/content/site";
 import { damp } from "~/lib/math";
 import { useWorld } from "~/store/useWorld";
-import { MAT, COLORS } from "../materials";
+import { COLORS } from "../materials";
 import { KEYS } from "../MenuKeys";
+import { ModelBoundary } from "../ModelBoundary";
 import { runtime } from "../runtime";
 import { zTexture } from "../textures";
 import {
@@ -20,90 +20,22 @@ import {
   step,
   type ArmEvent,
 } from "./behaviors";
-import { ARM, solveIK } from "./ik";
-import { band, jointHousing, pill, rib, sideRing } from "./parts";
-
-const { l1: L1, l2: L2 } = ARM;
-/** tinggi pangkal turret (sendi yaw) di atas meja */
-const TURRET_Y = 0.38;
-const SHOULDER_LOCAL = ARM.shoulderY - TURRET_Y;
-/** offset samping segmen: lengan atas digeser ke samping seperti cobot; lengan bawah kembali di tengah */
-const UPPER_X = 0.3;
-
-const GEO = {
-  // base
-  flange: new THREE.CylinderGeometry(0.5, 0.53, 0.1, 64),
-  collar: new THREE.CylinderGeometry(0.44, 0.46, 0.22, 64),
-  collarRib: rib(0.452, 0.012),
-  ledRing: rib(0.445, 0.014),
-  hole: new THREE.CylinderGeometry(0.045, 0.045, 0.012, 20),
-  screw: new THREE.CylinderGeometry(0.03, 0.03, 0.02, 6),
-  // turret
-  turret: pill(0.42, 0.4, 0.22, 0.02, 0.06),
-  turretBand: band(0.425, 0.035),
-  // bahu
-  shoulderHousing: jointHousing(0.34, 0.46, 0.14),
-  shoulderRing: sideRing(0.346, 0.04),
-  upper: pill(0.25, 0.21, L1, 0.18, 0.16),
-  upperBand: band(0.255, 0.04),
-  // siku
-  elbowHousing: jointHousing(0.28, 0.48, 0.12),
-  elbowRing: sideRing(0.286, 0.035),
-  fore: pill(0.2, 0.165, L2, 0.14, 0.12),
-  foreBand: band(0.205, 0.035),
-  // pergelangan
-  wristHousing: jointHousing(0.19, 0.24, 0.08),
-  wristRing: sideRing(0.195, 0.03),
-  // tangan & gripper
-  wristFlange: new THREE.CylinderGeometry(0.17, 0.18, 0.07, 48),
-  wristUnit: new THREE.CylinderGeometry(0.16, 0.17, 0.1, 48),
-  tooth: new THREE.BoxGeometry(0.022, 0.018, 0.13),
-};
-
-const HOLES: [number, number][] = [
-  [-0.6, -0.6],
-  [0, -0.6],
-  [0.6, -0.6],
-  [-0.6, 0],
-  [0.6, 0],
-  [-0.6, 0.6],
-  [0, 0.6],
-  [0.6, 0.6],
-];
-
-/** Satu jari gripper: blok hitam dengan gerigi di sisi dalam. `side` = -1 kiri, 1 kanan. */
-function Finger({ side, fRef }: { side: -1 | 1; fRef: React.RefObject<THREE.Group | null> }) {
-  return (
-    <group ref={fRef} position-y={0.47}>
-      <RoundedBox args={[0.07, 0.25, 0.15]} radius={0.015} smoothness={3} material={MAT.armJoint} />
-      {/* ujung meruncing */}
-      <RoundedBox
-        args={[0.05, 0.06, 0.13]}
-        radius={0.012}
-        smoothness={2}
-        position={[side * -0.01, 0.135, 0]}
-        material={MAT.armJoint}
-      />
-      {[-0.08, -0.04, 0, 0.04, 0.08].map((y) => (
-        <mesh
-          key={y}
-          geometry={GEO.tooth}
-          material={MAT.armRubber}
-          position={[side * -0.04, y, 0]}
-        />
-      ))}
-    </group>
-  );
-}
+import { solveIK } from "./ik";
+import ModelArm from "./ModelArm";
+import PrimitiveArm from "./PrimitiveArm";
+import type { Rig } from "./rig";
 
 export default function RobotArm({ reducedMotion }: { reducedMotion: boolean }) {
-  const turret = useRef<THREE.Group>(null!);
-  const shoulder = useRef<THREE.Group>(null!);
-  const elbow = useRef<THREE.Group>(null!);
-  const wrist = useRef<THREE.Group>(null!);
-  const hand = useRef<THREE.Group>(null!);
-  const fingerL = useRef<THREE.Group>(null);
-  const fingerR = useRef<THREE.Group>(null);
+  // node sendi; diisi oleh model Blender, atau geometri primitif selama/bila gagal dimuat
+  const rig: Rig = {
+    turret: useRef<THREE.Group>(null),
+    shoulder: useRef<THREE.Group>(null),
+    elbow: useRef<THREE.Group>(null),
+    wrist: useRef<THREE.Group>(null),
+    hand: useRef<THREE.Group>(null),
+    fingerL: useRef<THREE.Group>(null),
+    fingerR: useRef<THREE.Group>(null),
+  };
   const zs = useRef<THREE.Sprite[]>([]);
 
   const brain = useMemo(() => createBrain(), []);
@@ -211,11 +143,12 @@ export default function RobotArm({ reducedMotion }: { reducedMotion: boolean }) 
     smooth.led += (pose.led - smooth.led) * damp(5, dt);
 
     const q = solveIK(smooth.tip, smooth.pitch);
-    turret.current.rotation.y = q.yaw;
-    shoulder.current.rotation.x = q.shoulder;
-    elbow.current.rotation.x = q.elbow;
-    wrist.current.rotation.x = q.wrist;
-    hand.current.rotation.y = smooth.twist;
+    const { turret, shoulder, elbow, wrist, hand, fingerL, fingerR } = rig;
+    if (turret.current) turret.current.rotation.y = q.yaw;
+    if (shoulder.current) shoulder.current.rotation.x = q.shoulder;
+    if (elbow.current) elbow.current.rotation.x = q.elbow;
+    if (wrist.current) wrist.current.rotation.x = q.wrist;
+    if (hand.current) hand.current.rotation.y = smooth.twist;
     const o = 0.075 + smooth.grip * 0.12;
     if (fingerL.current) fingerL.current.position.x = -o;
     if (fingerR.current) fingerR.current.position.x = o;
@@ -233,7 +166,7 @@ export default function RobotArm({ reducedMotion }: { reducedMotion: boolean }) 
     ledMat.color.copy(ledColor).multiplyScalar((0.3 + 0.9 * smooth.led) * 4);
 
     // "z" melayang dari tangan saat tidur
-    hand.current.getWorldPosition(tmp);
+    hand.current?.getWorldPosition(tmp);
     const sec2 = clock.elapsedTime;
     zs.current.forEach((s, i) => {
       const ph = (sec2 * 0.45 + i / 3) % 1;
@@ -244,139 +177,14 @@ export default function RobotArm({ reducedMotion }: { reducedMotion: boolean }) 
     });
   });
 
+  const primitive = <PrimitiveArm rig={rig} ledMat={ledMat} />;
   return (
     <>
-      <group position={[ARM.baseX, 0, ARM.baseZ]}>
-        {/* pelat dasar aluminium dengan lubang baut */}
-        <RoundedBox
-          args={[1.5, 0.07, 1.5]}
-          radius={0.025}
-          smoothness={3}
-          position-y={0.035}
-          material={MAT.armPlate}
-          castShadow
-          receiveShadow
-        />
-        {HOLES.map(([x, z]) => (
-          <mesh key={`${x}${z}`} geometry={GEO.hole} material={MAT.hole} position={[x, 0.066, z]} />
-        ))}
-        {/* flens & leher hitam berusuk */}
-        <mesh
-          geometry={GEO.flange}
-          material={MAT.armJoint}
-          position-y={0.12}
-          castShadow
-          receiveShadow
-        />
-        {[0, 1, 2, 3, 4, 5].map((i) => {
-          const a = (i / 6) * Math.PI * 2 + 0.3;
-          return (
-            <mesh
-              key={i}
-              geometry={GEO.screw}
-              material={MAT.metal}
-              position={[Math.cos(a) * 0.47, 0.175, Math.sin(a) * 0.47]}
-            />
-          );
-        })}
-        <mesh
-          geometry={GEO.collar}
-          material={MAT.armJoint}
-          position-y={0.27}
-          castShadow
-          receiveShadow
-        />
-        {[0.2, 0.25, 0.3].map((y) => (
-          <mesh key={y} geometry={GEO.collarRib} material={MAT.armJoint} position-y={y} />
-        ))}
-        <mesh geometry={GEO.ledRing} material={ledMat} position-y={0.36} />
-
-        {/* turret (yaw) */}
-        <group ref={turret} position-y={TURRET_Y}>
-          <mesh geometry={GEO.turret} material={MAT.armShell} castShadow receiveShadow />
-          <mesh geometry={GEO.turretBand} material={MAT.armJoint} position-y={0.02} />
-
-          {/* bahu */}
-          <group ref={shoulder} position-y={SHOULDER_LOCAL}>
-            <mesh
-              geometry={GEO.shoulderHousing}
-              material={MAT.armShell}
-              position-x={0.12}
-              castShadow
-              receiveShadow
-            />
-            <mesh geometry={GEO.shoulderRing} material={MAT.armJoint} position-x={0.12 - 0.23} />
-            <mesh geometry={GEO.shoulderRing} material={MAT.armJoint} position-x={0.12 + 0.23} />
-            <mesh
-              geometry={GEO.upper}
-              material={MAT.armShell}
-              position-x={UPPER_X}
-              castShadow
-              receiveShadow
-            />
-            <mesh geometry={GEO.upperBand} material={MAT.armJoint} position={[UPPER_X, 0.5, 0]} />
-            <mesh
-              geometry={GEO.upperBand}
-              material={MAT.armJoint}
-              position={[UPPER_X, L1 - 0.45, 0]}
-            />
-
-            {/* siku */}
-            <group ref={elbow} position-y={L1}>
-              <mesh
-                geometry={GEO.elbowHousing}
-                material={MAT.armShell}
-                position-x={0.15}
-                castShadow
-                receiveShadow
-              />
-              <mesh geometry={GEO.elbowRing} material={MAT.armJoint} position-x={0.15 - 0.24} />
-              <mesh geometry={GEO.elbowRing} material={MAT.armJoint} position-x={0.15 + 0.24} />
-              <mesh geometry={GEO.fore} material={MAT.armShell} castShadow receiveShadow />
-              <mesh geometry={GEO.foreBand} material={MAT.armJoint} position-y={0.42} />
-              <mesh geometry={GEO.foreBand} material={MAT.armJoint} position-y={L2 - 0.34} />
-
-              {/* pergelangan */}
-              <group ref={wrist} position-y={L2}>
-                <mesh
-                  geometry={GEO.wristHousing}
-                  material={MAT.armShell}
-                  castShadow
-                  receiveShadow
-                />
-                <mesh geometry={GEO.wristRing} material={MAT.armJoint} position-x={-0.12} />
-                <mesh geometry={GEO.wristRing} material={MAT.armJoint} position-x={0.12} />
-
-                {/* tangan: twist + gripper hitam */}
-                <group ref={hand}>
-                  <mesh
-                    geometry={GEO.wristUnit}
-                    material={MAT.armShell}
-                    position-y={0.2}
-                    castShadow
-                  />
-                  <mesh
-                    geometry={GEO.wristFlange}
-                    material={MAT.armJoint}
-                    position-y={0.28}
-                    castShadow
-                  />
-                  <RoundedBox
-                    args={[0.46, 0.11, 0.22]}
-                    radius={0.03}
-                    smoothness={3}
-                    position-y={0.36}
-                    material={MAT.armJoint}
-                    castShadow
-                  />
-                  <Finger side={-1} fRef={fingerL} />
-                  <Finger side={1} fRef={fingerR} />
-                </group>
-              </group>
-            </group>
-          </group>
-        </group>
-      </group>
+      <ModelBoundary name="arm.glb" fallback={primitive}>
+        <Suspense fallback={primitive}>
+          <ModelArm rig={rig} ledMat={ledMat} />
+        </Suspense>
+      </ModelBoundary>
 
       {[0, 1, 2].map((i) => (
         <sprite

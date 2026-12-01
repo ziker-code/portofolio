@@ -43,6 +43,7 @@ export const MAT = {
   pcb: phys({ color: "#1f6b45", roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.3 }),
   chip: std({ color: "#18191b", roughness: 0.6 }),
   capacitor: std({ color: "#2c4fa0", roughness: 0.4 }),
+  resistor: std({ color: "#c9b48a", roughness: 0.55 }),
   sponge: std({ color: "#e0b23a", roughness: 0.95 }),
   solderWire: std({ color: "#c8ccd1", metalness: 0.9, roughness: 0.25 }),
   padEdge: std({ color: "#2a4b3e", roughness: 0.9 }),

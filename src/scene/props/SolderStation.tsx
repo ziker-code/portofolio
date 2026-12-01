@@ -1,9 +1,11 @@
+import type * as React from "react";
 import { RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { MAT, glowMat } from "../materials";
 import { dotTexture, stationDisplayTexture } from "../textures";
+import { usePropsModel } from "./propsModel";
 
 class Helix extends THREE.Curve<THREE.Vector3> {
   constructor() {
@@ -63,15 +65,28 @@ export function SolderStation() {
   const display = useMemo(() => stationDisplayTexture(), []);
   const ledGreen = useMemo(() => glowMat("#5cff8a", 4), []);
   const station = useRef<THREE.Group>(null!);
-  const iron = useRef<THREE.Group>(null!);
+  const iron = useRef<THREE.Group>(null);
   const cable = useRef<THREE.Mesh>(null!);
   const tip = useMemo(() => new THREE.Vector3(), []);
+  const model = usePropsModel();
+  const m = useMemo(
+    () =>
+      model && {
+        station: model.get("station"),
+        holder: model.get("holder"),
+        spool: model.get("spool"),
+      },
+    [model],
+  );
 
   // kabel dari station ke ekor solder: dihitung setelah posisi dunia diketahui
   useLayoutEffect(() => {
     station.current.updateWorldMatrix(true, true);
-    const tail = iron.current.localToWorld(new THREE.Vector3(0, 1.38, 0));
-    tip.copy(iron.current.localToWorld(new THREE.Vector3(0, 0.02, 0)));
+    const ironNode = m ? m.holder.getObjectByName("iron") : iron.current;
+    if (!ironNode) return;
+    ironNode.updateWorldMatrix(true, false);
+    const tail = ironNode.localToWorld(new THREE.Vector3(0, 1.38, 0));
+    tip.copy(ironNode.localToWorld(new THREE.Vector3(0, 0.02, 0)));
     const start = station.current.localToWorld(new THREE.Vector3(0.45, 0.15, -0.42));
     const curve = new THREE.CatmullRomCurve3([
       start,
@@ -82,57 +97,23 @@ export function SolderStation() {
     ]);
     cable.current.geometry.dispose();
     cable.current.geometry = new THREE.TubeGeometry(curve, 96, 0.025, 10, false);
-  }, [tip]);
+  }, [tip, m]);
 
   return (
     <>
       {/* station */}
       <group ref={station} position={[-3.25, 0, -1.1]} rotation-y={0.25}>
-        <RoundedBox
-          args={[1.15, 0.5, 0.85]}
-          radius={0.04}
-          smoothness={3}
-          position-y={0.25}
-          material={MAT.graphite}
-        />
+        {m && <primitive object={m.station} />}
         <mesh position={[-0.2, 0.3, 0.428]}>
           <planeGeometry args={[0.5, 0.2]} />
           <meshBasicMaterial map={display} toneMapped={false} />
         </mesh>
-        <mesh material={MAT.chrome} position={[0.3, 0.27, 0.45]} rotation-x={Math.PI / 2}>
-          <cylinderGeometry args={[0.1, 0.1, 0.08, 32]} />
-        </mesh>
-        <mesh material={ledGreen} position={[0.3, 0.12, 0.43]}>
-          <sphereGeometry args={[0.03, 12, 10]} />
-        </mesh>
+        {!m && <StationPrimitive ledGreen={ledGreen} />}
       </group>
 
       {/* dudukan solder: alas, spons, pegas spiral, solder */}
       <group position={[-2.15, 0, -1.25]}>
-        <mesh material={MAT.graphite} position-y={0.04}>
-          <cylinderGeometry args={[0.42, 0.46, 0.08, 40]} />
-        </mesh>
-        <mesh material={MAT.sponge} position={[0.05, 0.11, 0.18]}>
-          <boxGeometry args={[0.42, 0.06, 0.3]} />
-        </mesh>
-        <group position={[-0.08, 0.08, -0.1]} rotation-x={0.75}>
-          <mesh geometry={GEO.coil} material={MAT.chrome} />
-          <mesh material={MAT.chrome}>
-            <cylinderGeometry args={[0.03, 0.04, 0.12, 12]} />
-          </mesh>
-          <group ref={iron} position-y={0.08}>
-            <mesh
-              geometry={GEO.ironTip}
-              material={MAT.chrome}
-              position-y={0.07}
-              rotation-x={Math.PI}
-            />
-            <mesh geometry={GEO.ironShaft} material={MAT.chrome} position-y={0.39} />
-            <mesh geometry={GEO.ironCollar} material={IRON_COLLAR} position-y={0.68} />
-            <mesh geometry={GEO.ironGrip} material={MAT.rubber} position-y={0.98} />
-            <mesh geometry={GEO.ironTail} material={MAT.rubber} position-y={1.31} />
-          </group>
-        </group>
+        {m ? <primitive object={m.holder} /> : <HolderPrimitive ironRef={iron} />}
       </group>
       <mesh ref={cable} material={MAT.rubber}>
         <bufferGeometry />
@@ -140,18 +121,77 @@ export function SolderStation() {
 
       {/* gulungan timah */}
       <group position={[-1.75, 0, -0.55]}>
-        <mesh material={MAT.rubber} position-y={0.025}>
-          <cylinderGeometry args={[0.22, 0.22, 0.05, 32]} />
-        </mesh>
-        <mesh material={MAT.solderWire} position-y={0.14}>
-          <cylinderGeometry args={[0.17, 0.17, 0.18, 32]} />
-        </mesh>
-        <mesh material={MAT.rubber} position-y={0.255}>
-          <cylinderGeometry args={[0.22, 0.22, 0.05, 32]} />
-        </mesh>
+        {m ? <primitive object={m.spool} /> : <SpoolPrimitive />}
       </group>
 
       <Smoke origin={tip} />
+    </>
+  );
+}
+
+function StationPrimitive({ ledGreen }: { ledGreen: THREE.Material }) {
+  return (
+    <>
+      <RoundedBox
+        args={[1.15, 0.5, 0.85]}
+        radius={0.04}
+        smoothness={3}
+        position-y={0.25}
+        material={MAT.graphite}
+      />
+      <mesh material={MAT.chrome} position={[0.3, 0.27, 0.45]} rotation-x={Math.PI / 2}>
+        <cylinderGeometry args={[0.1, 0.1, 0.08, 32]} />
+      </mesh>
+      <mesh material={ledGreen} position={[0.3, 0.12, 0.43]}>
+        <sphereGeometry args={[0.03, 12, 10]} />
+      </mesh>
+    </>
+  );
+}
+
+function HolderPrimitive({ ironRef }: { ironRef: React.RefObject<THREE.Group | null> }) {
+  return (
+    <>
+      <mesh material={MAT.graphite} position-y={0.04}>
+        <cylinderGeometry args={[0.42, 0.46, 0.08, 40]} />
+      </mesh>
+      <mesh material={MAT.sponge} position={[0.05, 0.11, 0.18]}>
+        <boxGeometry args={[0.42, 0.06, 0.3]} />
+      </mesh>
+      <group position={[-0.08, 0.08, -0.1]} rotation-x={0.75}>
+        <mesh geometry={GEO.coil} material={MAT.chrome} />
+        <mesh material={MAT.chrome}>
+          <cylinderGeometry args={[0.03, 0.04, 0.12, 12]} />
+        </mesh>
+        <group ref={ironRef} position-y={0.08}>
+          <mesh
+            geometry={GEO.ironTip}
+            material={MAT.chrome}
+            position-y={0.07}
+            rotation-x={Math.PI}
+          />
+          <mesh geometry={GEO.ironShaft} material={MAT.chrome} position-y={0.39} />
+          <mesh geometry={GEO.ironCollar} material={IRON_COLLAR} position-y={0.68} />
+          <mesh geometry={GEO.ironGrip} material={MAT.rubber} position-y={0.98} />
+          <mesh geometry={GEO.ironTail} material={MAT.rubber} position-y={1.31} />
+        </group>
+      </group>
+    </>
+  );
+}
+
+function SpoolPrimitive() {
+  return (
+    <>
+      <mesh material={MAT.rubber} position-y={0.025}>
+        <cylinderGeometry args={[0.22, 0.22, 0.05, 32]} />
+      </mesh>
+      <mesh material={MAT.solderWire} position-y={0.14}>
+        <cylinderGeometry args={[0.17, 0.17, 0.18, 32]} />
+      </mesh>
+      <mesh material={MAT.rubber} position-y={0.255}>
+        <cylinderGeometry args={[0.22, 0.22, 0.05, 32]} />
+      </mesh>
     </>
   );
 }

@@ -33,6 +33,17 @@ Semua teks ada di `src/content/`. Mengubahnya tidak perlu menyentuh kode 3D atau
 
 Foto dan video proyek ditaruh di `public/media/projects/`. Proyek baru otomatis mendapat halaman `/proyek/<slug>` dan ikut di-prerender. Cari `TODO(ziker)` untuk bagian yang masih perlu diisi.
 
+## Model 3D
+
+Model lengan dan alat-alat meja dibuat oleh skrip Blender [tools/blender/build_assets.py](tools/blender/build_assets.py), lalu dikompres (meshopt) ke `public/models/`. Untuk membuat ulang setelah mengubah skrip:
+
+```sh
+npm run models     # butuh Blender 4.1+; atur variabel BLENDER bila tidak terpasang di lokasi standar
+npm test           # model.test.ts memastikan pivot sendi lengan tetap cocok dengan IK
+```
+
+Selama model dimuat, atau bila gagal dimuat, scene memakai geometri primitif yang bentuknya sama.
+
 ## Deploy (Cloudflare Workers, aset statis)
 
 Proyek Cloudflare `portofolio` terhubung ke repo ini dengan pengaturan:

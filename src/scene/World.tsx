@@ -17,6 +17,10 @@ import Cursor from "./Cursor";
 import Desk from "./Desk";
 import MenuKeys from "./MenuKeys";
 import Space from "./Space";
+import { preloadModels } from "./models";
+
+// unduh model bersamaan dengan kode scene, tidak menunggu komponen pertama dirender
+preloadModels();
 
 type Quality = "high" | "low";
 

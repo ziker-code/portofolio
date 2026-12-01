@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { MAT, handleMat } from "../materials";
 import { seeded } from "../util";
+import { usePropsModel } from "./propsModel";
 
 /* ---------- obeng ---------- */
 
@@ -17,6 +18,12 @@ const SD = {
 const GROOVE = new THREE.CylinderGeometry(0.092, 0.092, 0.3, 8, 1, true);
 
 export function Screwdriver({ color, len = 1 }: { color: string; len?: number }) {
+  const model = usePropsModel();
+  const obj = useMemo(
+    () => model?.get("screwdriver", { handle: handleMat(color) }),
+    [model, color],
+  );
+  if (obj) return <primitive object={obj} />;
   return (
     <group>
       <mesh geometry={SD.handle} material={handleMat(color)} position-y={0.21} />
@@ -65,6 +72,36 @@ const NUT = new THREE.TorusGeometry(0.05, 0.022, 6, 6);
 type Placement = { p: [number, number, number]; r: [number, number, number] };
 
 export function Hardware({ bolts, nuts }: { bolts: Placement[]; nuts: Placement[] }) {
+  const model = usePropsModel();
+  if (model) {
+    return (
+      <>
+        <Instances
+          geometry={model.boltGeo}
+          material={MAT.chrome}
+          limit={bolts.length}
+          castShadow
+          receiveShadow
+        >
+          {bolts.map((b, i) => (
+            <Instance key={i} position={b.p} rotation={b.r} />
+          ))}
+        </Instances>
+        {/* mur model berdiri di sumbu y (rebah di meja tanpa rotasi x) */}
+        <Instances
+          geometry={model.nutGeo}
+          material={MAT.chrome}
+          limit={nuts.length}
+          castShadow
+          receiveShadow
+        >
+          {nuts.map((n, i) => (
+            <Instance key={i} position={n.p} rotation={[n.r[0] - Math.PI / 2, n.r[2], 0]} />
+          ))}
+        </Instances>
+      </>
+    );
+  }
   return (
     <>
       <Instances
@@ -120,6 +157,8 @@ export function ScatteredHardware() {
 /* ---------- wadah organizer ---------- */
 
 export function Organizer() {
+  const model = usePropsModel();
+  const box = useMemo(() => model?.get("organizer"), [model]);
   const W = 1.9;
   const D = 1.25;
   const H = 0.42;
@@ -147,13 +186,19 @@ export function Organizer() {
 
   return (
     <group position={[3.15, 0, -1.15]} rotation-y={-0.12}>
-      {wall([W, T, D], [0, T / 2, 0], "floor")}
-      {wall([W, H, T], [0, H / 2, D / 2], "front")}
-      {wall([W, H, T], [0, H / 2, -D / 2], "back")}
-      {wall([T, H, D], [-W / 2, H / 2, 0], "left")}
-      {wall([T, H, D], [W / 2, H / 2, 0], "right")}
-      {wall([T, H * 0.85, D], [-0.15, H * 0.42, 0], "div1")}
-      {wall([W / 2 + 0.15, H * 0.85, T], [0.45, H * 0.42, 0], "div2")}
+      {box ? (
+        <primitive object={box} />
+      ) : (
+        <>
+          {wall([W, T, D], [0, T / 2, 0], "floor")}
+          {wall([W, H, T], [0, H / 2, D / 2], "front")}
+          {wall([W, H, T], [0, H / 2, -D / 2], "back")}
+          {wall([T, H, D], [-W / 2, H / 2, 0], "left")}
+          {wall([T, H, D], [W / 2, H / 2, 0], "right")}
+          {wall([T, H * 0.85, D], [-0.15, H * 0.42, 0], "div1")}
+          {wall([W / 2 + 0.15, H * 0.85, T], [0.45, H * 0.42, 0], "div2")}
+        </>
+      )}
       {(
         [
           ["#d94f2b", -0.75, -0.3, 0.12],
@@ -178,6 +223,14 @@ export function Organizer() {
 export const PCB_POS = { x: -1.75, z: 0.35 };
 
 export function Pcb() {
+  const model = usePropsModel();
+  const pcb = useMemo(() => model?.get("pcb"), [model]);
+  if (pcb)
+    return (
+      <group position={[PCB_POS.x, 0.035, PCB_POS.z]} rotation-y={0.35}>
+        <primitive object={pcb} />
+      </group>
+    );
   return (
     <group position={[PCB_POS.x, 0.035, PCB_POS.z]} rotation-y={0.35}>
       <mesh material={MAT.pcb}>
