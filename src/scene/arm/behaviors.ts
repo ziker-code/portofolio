@@ -61,7 +61,7 @@ type IdleAnim = {
 
 export const IDLE_ANIMS: readonly IdleAnim[] = [
   {
-    name: "celingukan",
+    name: "looking around",
     dur: 5,
     f: (t, A) => ({
       goal: { x: Math.sin(t * 0.9) * 2.0 * A, y: 1.7 + 0.2 * Math.sin(t * 2), z: 0.9 },
@@ -71,7 +71,7 @@ export const IDLE_ANIMS: readonly IdleAnim[] = [
     }),
   },
   {
-    name: "ngetuk meja",
+    name: "tapping the desk",
     dur: 4,
     f: (t, A) => ({
       goal: { x: 1.0, y: 0.1 + 0.5 * Math.abs(Math.sin(t * 5)) * A, z: 0.5 },
@@ -81,7 +81,7 @@ export const IDLE_ANIMS: readonly IdleAnim[] = [
     }),
   },
   {
-    name: "melambai",
+    name: "waving",
     dur: 4.5,
     f: (t, A) => ({
       goal: { x: 1.6, y: 2.5, z: 0.5 },
@@ -91,7 +91,7 @@ export const IDLE_ANIMS: readonly IdleAnim[] = [
     }),
   },
   {
-    name: "ngulet",
+    name: "stretching",
     dur: 5,
     f: (t, A) => ({
       goal: { x: Math.sin(t * 0.6) * 0.6, y: 2.9 - Math.max(0, Math.sin(t * 1.2)) * 0.4, z: 0.4 },
@@ -101,7 +101,7 @@ export const IDLE_ANIMS: readonly IdleAnim[] = [
     }),
   },
   {
-    name: "ngecek solderan",
+    name: "checking the solder",
     dur: 4.5,
     f: (t, A) => ({
       goal: { x: -1.75 + Math.sin(t * 1.5) * 0.25 * A, y: 0.55 + Math.sin(t * 3) * 0.08, z: 0.35 },
@@ -194,17 +194,17 @@ export function requestPress(b: Brain, key: KeyTarget, fire = true, distance = 3
 export function statusText(b: Brain): string {
   switch (b.state) {
     case "follow":
-      return "mengikuti kursor";
+      return "following your cursor";
     case "press":
-      return `menekan "${b.press?.label ?? ""}"`;
+      return `pressing "${b.press?.label ?? ""}"`;
     case "bye":
-      return "dadah!";
+      return "bye!";
     case "idle":
       return `idle: ${IDLE_ANIMS[b.idle]?.name ?? ""}`;
     case "sleep":
-      return "tidur… gerakkan kursor";
+      return "sleeping… move your cursor";
     case "wake":
-      return "kaget!";
+      return "startled!";
   }
 }
 

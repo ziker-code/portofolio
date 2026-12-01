@@ -8,11 +8,11 @@ export const MESSAGE_MAX = 5000;
 
 export function validateContact(f: ContactFields): ContactErrors {
   const e: ContactErrors = {};
-  if (!f.name.trim()) e.name = "nama wajib diisi";
-  if (!f.email.trim()) e.email = "email wajib diisi";
-  else if (!EMAIL_RE.test(f.email.trim())) e.email = "format email belum benar";
-  if (!f.message.trim()) e.message = "pesan wajib diisi";
-  else if (f.message.length > MESSAGE_MAX) e.message = `pesan maksimal ${MESSAGE_MAX} karakter`;
+  if (!f.name.trim()) e.name = "please enter your name";
+  if (!f.email.trim()) e.email = "please enter your email";
+  else if (!EMAIL_RE.test(f.email.trim())) e.email = "that email doesn't look right";
+  if (!f.message.trim()) e.message = "please write a message";
+  else if (f.message.length > MESSAGE_MAX) e.message = `keep it under ${MESSAGE_MAX} characters`;
   return e;
 }
 
@@ -34,8 +34,8 @@ export async function sendContact(
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         access_key: accessKey,
-        subject: `Pesan baru dari portofolio: ${fields.name.trim()}`,
-        from_name: "portofolio ziker",
+        subject: `New message from your portfolio: ${fields.name.trim()}`,
+        from_name: "ziker portfolio",
         name: fields.name.trim(),
         email: fields.email.trim(),
         message: fields.message.trim(),

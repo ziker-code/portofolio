@@ -27,7 +27,7 @@ function run(b: Brain, seconds: number, inp = input()) {
   return events;
 }
 
-const KEY = { id: "proyek", label: "proyek", x: -0.8, z: 1.25 };
+const KEY = { id: "projects", label: "projects", x: -0.8, z: 1.25 };
 
 describe("state machine lengan", () => {
   it("diam 3 detik → idle", () => {
@@ -81,7 +81,9 @@ describe("state machine lengan", () => {
     const b = createBrain();
     requestPress(b, KEY);
     const events = run(b, 0.9);
-    expect(events.filter((e) => e.type === "pressed")).toEqual([{ type: "pressed", id: "proyek" }]);
+    expect(events.filter((e) => e.type === "pressed")).toEqual([
+      { type: "pressed", id: "projects" },
+    ]);
     expect(b.state).toBe("follow");
   });
 
@@ -103,8 +105,8 @@ describe("state machine lengan", () => {
     const b = createBrain();
     requestPress(b, KEY);
     run(b, 0.2);
-    requestPress(b, { ...KEY, id: "kontak" });
-    expect(b.press?.id).toBe("proyek");
+    requestPress(b, { ...KEY, id: "contact" });
+    expect(b.press?.id).toBe("projects");
   });
 
   it("melambai sekali setelah tombol pertama bila halaman terbuka", () => {

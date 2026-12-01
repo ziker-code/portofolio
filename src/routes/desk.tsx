@@ -7,5 +7,5 @@ export const meta = ({ location }: MetaArgs) =>
 
 /** "/" adalah meja itu sendiri: scene dan tombolnya dirender oleh shell. */
 export default function Desk() {
-  return <h1 className="sr-only">{site.name}: meja kerja robot, drone, dan aplikasi</h1>;
+  return <h1 className="sr-only">{site.name}: a workbench for drones, robots, and apps</h1>;
 }

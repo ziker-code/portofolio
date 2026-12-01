@@ -1,0 +1,5 @@
+# URL lama (bahasa Indonesia) → URL baru
+/proyek /projects 301
+/proyek/* /projects/:splat 301
+/tentang /about 301
+/kontak /contact 301

@@ -23,7 +23,7 @@ import TopBar from "~/ui/TopBar";
 const World = lazy(() => import("~/scene/World"));
 const noopSubscribe = () => () => {};
 
-const NO_WEBGL = "3D tidak didukung di browser ini · menampilkan gambar meja";
+const NO_WEBGL = "3D isn't supported in this browser · showing a picture of the desk";
 
 /** Bila canvas gagal dibuat (driver/GPU), tampilkan gambar statis alih-alih scene. */
 class SceneBoundary extends Component<

@@ -14,7 +14,7 @@ export default function Cursor() {
   const ring = useRef<THREE.Mesh>(null!);
   const gl = useThree((s) => s.gl);
   const ringMat = useMemo(() => {
-    const m = glowMat("#f08a4b", 2.2);
+    const m = glowMat("#4ea4ff", 2.2);
     m.transparent = true;
     m.depthWrite = false;
     return m;

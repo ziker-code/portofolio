@@ -27,11 +27,11 @@ Semua teks ada di `src/content/`. Mengubahnya tidak perlu menyentuh kode 3D atau
 | File                             | Isi                                                     |
 | -------------------------------- | ------------------------------------------------------- |
 | `site.ts`                        | Nama, email, tautan sosial, isi halaman home dan kontak |
-| `about.ts`                       | Profil, spesifikasi, alat, riwayat, tautan CV           |
+| `about.ts`                       | Profil, detail, skill, highlights, tautan CV            |
 | `projects.ts`                    | Daftar proyek (urutan, ringkasan, peran, tag, media)    |
 | `projects/<slug>.md`             | Cerita proyek: masalah → solusi → hasil                 |
 
-Foto dan video proyek ditaruh di `public/media/projects/`. Proyek baru otomatis mendapat halaman `/proyek/<slug>` dan ikut di-prerender. Cari `TODO(ziker)` untuk bagian yang masih perlu diisi.
+Foto dan video proyek ditaruh di `public/media/projects/`. Proyek baru otomatis mendapat halaman `/projects/<slug>` dan ikut di-prerender. Cari `TODO(ziker)` untuk bagian yang masih perlu diisi.
 
 ## Model 3D
 

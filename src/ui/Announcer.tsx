@@ -20,8 +20,7 @@ export default function Announcer() {
       return;
     }
     const sec = sectionForPath(pathname);
-    const text =
-      pathname === "/" ? "kembali ke meja" : `halaman ${sec?.label ?? "tidak ditemukan"} terbuka`;
+    const text = pathname === "/" ? "back at the desk" : `${sec?.label ?? "not found"} page opened`;
     const t = setTimeout(() => setMessage(text), 100);
     return () => clearTimeout(t);
   }, [pathname]);
@@ -30,8 +29,8 @@ export default function Announcer() {
     () =>
       useWorld.subscribe((s, prev) => {
         if (s.status === prev.status) return;
-        if (s.status.startsWith("menekan")) setMessage(`lengan robot ${s.status}`);
-        else if (s.status.startsWith("tidur")) setMessage("lengan robot tertidur");
+        if (s.status.startsWith("pressing")) setMessage(`robot arm ${s.status}`);
+        else if (s.status.startsWith("sleeping")) setMessage("the robot arm fell asleep");
       }),
     [],
   );

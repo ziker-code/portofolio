@@ -2,7 +2,7 @@
  * Konten umum situs. Ubah teks di sini tanpa menyentuh kode 3D atau komponen.
  */
 
-export type SectionId = "home" | "proyek" | "tentang" | "kontak";
+export type SectionId = "home" | "projects" | "about" | "contact";
 
 export type Section = {
   id: SectionId;
@@ -15,12 +15,12 @@ export type Section = {
 
 export const SECTIONS: readonly Section[] = [
   { id: "home", label: "home", path: "/home", led: "#ffb020" },
-  { id: "proyek", label: "proyek", path: "/proyek", led: "#30d0ff" },
-  { id: "tentang", label: "tentang", path: "/tentang", led: "#50e070" },
-  { id: "kontak", label: "kontak", path: "/kontak", led: "#ff6a8a" },
+  { id: "projects", label: "projects", path: "/projects", led: "#30d0ff" },
+  { id: "about", label: "about", path: "/about", led: "#50e070" },
+  { id: "contact", label: "contact", path: "/contact", led: "#ff6a8a" },
 ];
 
-/** Bagian aktif untuk sebuah URL (mis. /proyek/drone → proyek). */
+/** Bagian aktif untuk sebuah URL (mis. /projects/yugenx → projects). */
 export function sectionForPath(pathname: string): Section | null {
   const first = pathname.split("/").filter(Boolean)[0];
   return SECTIONS.find((s) => s.id === first) ?? null;
@@ -30,11 +30,10 @@ export type Link = { label: string; href: string };
 
 export const site = {
   name: "ziker",
-  tagline: "portofolio",
-  description:
-    "Portofolio Ziker: robot, drone, dan aplikasi, di atas meja kerja yang melayang di angkasa.",
-  hint: "gerakkan kursor · klik tombol di meja · diam 3 detik untuk lihat tingkahnya",
-  hintTouch: "ketuk meja · ketuk tombol · diam sebentar untuk lihat tingkahnya",
+  tagline: "portfolio",
+  description: "Ziker's portfolio: drones, robots, and apps, on a workbench floating in space.",
+  hint: "move your cursor · click a key on the desk · stay still for 3 seconds and watch",
+  hintTouch: "tap the desk · tap a key · wait a moment and watch",
 
   /** email publik di halaman kontak */
   email: "zikrabaer@gmail.com",
@@ -63,26 +62,26 @@ export const absoluteUrl = (path: string) =>
 
 /** Isi halaman /home. */
 export const home = {
-  title: "halo, aku ziker",
-  lead: "mahasiswa IPB University yang suka membangun hal-hal yang bergerak dan berpikir.",
+  title: "hi, I'm ziker",
+  lead: "Computer Science student at IPB University. I build drones, robots, and the apps around them.",
   intro: [
-    "Kebanyakan waktuku habis di antara solder, sensor, dan editor kode: merakit drone, mengoprek robot, lalu membuat aplikasi yang menyambungkan semuanya ke orang yang memakainya.",
-    "Meja yang kamu lihat di belakang tulisan ini adalah tempat kerjaku. Lengan robotnya asistenku: dia yang menekan tombol untukmu.",
+    "Most of my time goes into drones: autonomous navigation, wiring, and the vision code that helps a VTOL drone find where it's supposed to land. I'm on the drone team at IPB Robotic Club, doing software, electrical, and some of the flying.",
+    "When I'm not in the lab, I build web and mobile apps, usually for competitions or for people who need one. The desk behind this text is my workspace, and the robot arm is the one pressing the buttons for you.",
   ],
-  nowTitle: "sekarang sedang",
+  nowTitle: "right now",
   now: [
-    "memimpin tim drone untuk navigasi indoor otonom",
-    "membangun aplikasi lewat layanan jasa pembuatan aplikasi",
-    "bereksperimen dengan web 3D, salah satunya situs ini",
+    "working on autonomous navigation for the IPB Robotic Club VTOL drone",
+    "improving ArUco marker detection for precision landing",
+    "studying Computer Science at IPB University",
   ],
   quickLinks: [
-    { label: "lihat proyek →", href: "/proyek" },
-    { label: "hubungi aku →", href: "/kontak" },
+    { label: "see my projects →", href: "/projects" },
+    { label: "get in touch →", href: "/contact" },
   ] as Link[],
 };
 
-/** Isi halaman /kontak. */
+/** Isi halaman /contact. */
 export const contact = {
-  title: "kontak",
-  lead: "punya proyek, lomba, atau ide gila? kirim pesan.",
+  title: "contact",
+  lead: "Got a project, a competition, or a wild idea? Drop me a message.",
 };

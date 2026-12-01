@@ -7,7 +7,7 @@ import { pageMeta, titleFor } from "~/ui/meta";
 import { PageTitle, rise } from "~/ui/parts";
 
 export const meta = ({ location }: MetaArgs) =>
-  pageMeta({ title: titleFor("kontak"), description: contact.lead, path: location.pathname });
+  pageMeta({ title: titleFor("contact"), description: contact.lead, path: location.pathname });
 
 type Errors = ContactErrors;
 type State = "idle" | "sending" | "sent" | "failed";
@@ -32,15 +32,15 @@ export default function Contact() {
     const e = validateContact(fields);
     setErrors(e);
     if (Object.keys(e).length) {
-      setStatus("periksa lagi isian yang ditandai.");
+      setStatus("please check the highlighted fields.");
       return;
     }
     setState("sending");
-    setStatus("sedang mengirim…");
+    setStatus("sending…");
     const res = await sendContact(fields, site.formAccessKey);
     if (res.ok) {
       setState("sent");
-      setStatus("terkirim! terima kasih, aku akan membalas lewat email.");
+      setStatus("sent! thanks, I'll get back to you by email.");
       form.reset();
       // lengan robot di kejauhan melambai sebagai konfirmasi
       useWorld.getState().requestWave();
@@ -48,8 +48,8 @@ export default function Contact() {
       setState("failed");
       setStatus(
         res.reason === "not-configured"
-          ? `form belum tersambung. kirim langsung ke ${site.email} ya.`
-          : `pesan gagal terkirim. coba lagi, atau kirim langsung ke ${site.email}.`,
+          ? `the form isn't connected yet. please email me at ${site.email}.`
+          : `couldn't send your message. try again, or email me at ${site.email}.`,
       );
     }
   };
@@ -65,7 +65,7 @@ export default function Contact() {
       <PageTitle lead={contact.lead}>{contact.title}</PageTitle>
       <form className="form r" style={rise(2)} onSubmit={onSubmit} noValidate>
         <label>
-          nama
+          name
           <input {...field("name")} autoComplete="name" required />
           {errors.name && (
             <span id="name-err" className="err">
@@ -83,7 +83,7 @@ export default function Contact() {
           )}
         </label>
         <label>
-          pesan
+          message
           <textarea {...field("message")} required maxLength={5000} />
           {errors.message && (
             <span id="message-err" className="err">
@@ -96,7 +96,7 @@ export default function Contact() {
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
         <button className="send" type="submit" disabled={state === "sending"}>
-          {state === "sending" ? "mengirim…" : "kirim pesan"}
+          {state === "sending" ? "sending…" : "send message"}
         </button>
         <p className={`out out-${state}`} role="status">
           {status}

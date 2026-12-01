@@ -10,6 +10,6 @@ export default {
   prerender: () => [
     "/",
     ...SECTIONS.map((s) => s.path),
-    ...PROJECTS.map((p) => `/proyek/${p.slug}`),
+    ...PROJECTS.map((p) => `/projects/${p.slug}`),
   ],
 } satisfies Config;

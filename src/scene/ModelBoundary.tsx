@@ -17,7 +17,7 @@ export class ModelBoundary extends Component<
 
   componentDidCatch(error: unknown) {
     console.warn(`model ${this.props.name} gagal dimuat, memakai bentuk primitif`, error);
-    useWorld.getState().setNotice("model 3D gagal dimuat · memakai versi sederhana");
+    useWorld.getState().setNotice("couldn't load the 3D models · showing a simpler version");
   }
 
   render() {

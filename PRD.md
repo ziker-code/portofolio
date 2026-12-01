@@ -167,7 +167,7 @@ Sunyi dan presisi: abu-abu, putih, hitam angkasa, satu aksen oranye. Selalu gela
 | `--soft`     | `#a3a5a9`                                                         |
 | `--dim`      | `#6f7277`                                                         |
 | `--line`     | `rgba(255,255,255,.14)`                                           |
-| `--acc`      | `#f08a4b`                                                         |
+| `--acc`      | `#4ea4ff`                                                         |
 | Meja         | `#efefec`                                                         |
 | Lengan       | cangkang `#e4e6e8`, sendi `#1b1c1f` (R1)                          |
 | LED          | home `#ffb020`, proyek `#30d0ff`, tentang `#50e070`, kontak `#ff6a8a` |

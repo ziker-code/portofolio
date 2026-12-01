@@ -49,9 +49,9 @@ export default function PageLayout() {
       <div className="col">
         <div className="unav">
           <button type="button" className="back" ref={back} onClick={() => navigate("/")}>
-            ← kembali ke meja
+            ← back to the desk
           </button>
-          <nav className="tabs" aria-label="Halaman">
+          <nav className="tabs" aria-label="Pages">
             {SECTIONS.map((s) => (
               <Link
                 key={s.id}

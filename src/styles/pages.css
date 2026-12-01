@@ -317,10 +317,25 @@ body {
   gap: 10px;
   font-size: 17px;
 }
+.details {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  font-size: 17px;
+}
 .dl-row {
   display: grid;
-  grid-template-columns: 64px 1fr;
+  grid-template-columns: 80px 1fr;
   gap: 16px;
+}
+.skill-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.skill-groups h3 {
+  margin: 0 0 10px;
+  font-weight: 500;
 }
 .skills {
   display: flex;
@@ -423,12 +438,12 @@ body {
   padding: 0 24px;
   border-radius: 999px;
   border: 1px solid var(--acc);
-  background: rgba(240, 138, 75, 0.12);
+  background: rgba(78, 164, 255, 0.12);
   cursor: pointer;
   font-size: 18px;
 }
 .send:hover {
-  background: rgba(240, 138, 75, 0.25);
+  background: rgba(78, 164, 255, 0.25);
 }
 .send:disabled {
   opacity: 0.6;
@@ -457,7 +472,8 @@ body {
   }
   .grid,
   .split,
-  .gallery {
+  .gallery,
+  .skill-groups {
     grid-template-columns: minmax(0, 1fr);
   }
 }

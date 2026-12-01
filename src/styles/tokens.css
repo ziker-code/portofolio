@@ -8,7 +8,7 @@
   --soft: #a3a5a9;
   --dim: #8b8e93; /* ≥ 4,5:1 di atas latar dan scrim */
   --line: rgba(255, 255, 255, 0.14);
-  --acc: #f08a4b;
+  --acc: #4ea4ff;
 
   /* warna scene (nilai yang sama dipakai di src/scene/materials.ts) */
   --desk: #efefec;

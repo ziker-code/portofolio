@@ -6,7 +6,7 @@ export default function Loader({ active }: { active: boolean }) {
   const done = !active || progress >= 100;
   return (
     <div className={done ? "loader done" : "loader"} aria-hidden>
-      <span className="loader-text">memuat meja 3D · {progress}%</span>
+      <span className="loader-text">loading the 3D desk · {progress}%</span>
       <span className="loader-bar">
         <i style={{ transform: `scaleX(${progress / 100})` }} />
       </span>

@@ -12,7 +12,7 @@ export const COLORS = {
   desk: "#efefec",
   armShell: "#e4e6e8",
   armJoint: "#1b1c1f",
-  accent: "#f08a4b",
+  accent: "#4ea4ff",
 } as const;
 
 export const MAT = {

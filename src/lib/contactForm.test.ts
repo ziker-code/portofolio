@@ -9,15 +9,15 @@ describe("validasi form kontak", () => {
   });
   it("wajib isi dan format email", () => {
     expect(validateContact({ name: " ", email: "", message: "" })).toEqual({
-      name: "nama wajib diisi",
-      email: "email wajib diisi",
-      message: "pesan wajib diisi",
+      name: "please enter your name",
+      email: "please enter your email",
+      message: "please write a message",
     });
-    expect(validateContact({ ...ok, email: "budi@" }).email).toBe("format email belum benar");
+    expect(validateContact({ ...ok, email: "budi@" }).email).toBe("that email doesn't look right");
   });
   it("pesan terlalu panjang ditolak", () => {
     expect(validateContact({ ...ok, message: "a".repeat(MESSAGE_MAX + 1) }).message).toMatch(
-      /maksimal/,
+      /under/,
     );
   });
 });

@@ -36,7 +36,7 @@ type WorldState = {
 };
 
 export const useWorld = create<WorldState>((set) => ({
-  status: "mengikuti kursor",
+  status: "following your cursor",
   active: null,
   pressRequest: null,
   onPressed: null,

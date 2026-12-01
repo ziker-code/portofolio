@@ -9,10 +9,7 @@ import type { Route } from "./+types/project";
 export function meta({ params, location }: Route.MetaArgs) {
   const p = projectBySlug(params.slug);
   if (!p)
-    return [
-      ...pageMeta({ title: titleFor("tidak ditemukan") }),
-      { name: "robots", content: "noindex" },
-    ];
+    return [...pageMeta({ title: titleFor("not found") }), { name: "robots", content: "noindex" }];
   return pageMeta({ title: titleFor(p.title), description: p.summary, path: location.pathname });
 }
 
@@ -27,7 +24,7 @@ export default function ProjectDetail({ params }: Route.ComponentProps) {
   return (
     <>
       <p className="crumb r" style={rise(0)}>
-        <Link to="/proyek">← semua proyek</Link>
+        <Link to="/projects">← all projects</Link>
       </p>
       <PageTitle lead={p.summary}>{p.title}</PageTitle>
 
@@ -36,11 +33,11 @@ export default function ProjectDetail({ params }: Route.ComponentProps) {
       </div>
 
       <dl className="facts r" style={rise(3)}>
-        <dt>peranku</dt>
+        <dt>my role</dt>
         <dd>{p.role}</dd>
         {p.year && (
           <>
-            <dt>tahun</dt>
+            <dt>year</dt>
             <dd>{p.year}</dd>
           </>
         )}
@@ -64,7 +61,7 @@ export default function ProjectDetail({ params }: Route.ComponentProps) {
       {p.gallery && p.gallery.length > 0 && (
         <>
           <h2 className="r" style={rise(5)}>
-            galeri
+            gallery
           </h2>
           <div className="gallery r" style={rise(6)}>
             {p.gallery.map((g) => (
@@ -84,9 +81,9 @@ export default function ProjectDetail({ params }: Route.ComponentProps) {
         </div>
       )}
 
-      <nav className="pager r" style={rise(8)} aria-label="Navigasi proyek">
-        <Link to="/proyek">← semua proyek</Link>
-        <Link to={`/proyek/${next.slug}`}>berikutnya: {next.title} →</Link>
+      <nav className="pager r" style={rise(8)} aria-label="Project navigation">
+        <Link to="/projects">← all projects</Link>
+        <Link to={`/projects/${next.slug}`}>next: {next.title} →</Link>
       </nav>
     </>
   );

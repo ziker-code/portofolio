@@ -4,19 +4,19 @@ import { orderedProjects } from "~/content/projects";
 import { pageMeta, titleFor } from "~/ui/meta";
 import { Media, PageTitle, rise } from "~/ui/parts";
 
-const LEAD = "beberapa hal yang sudah dan sedang kubangun.";
+const LEAD = "Things I've built, from drones to web apps.";
 
 export const meta = ({ location }: MetaArgs) =>
-  pageMeta({ title: titleFor("proyek"), description: LEAD, path: location.pathname });
+  pageMeta({ title: titleFor("projects"), description: LEAD, path: location.pathname });
 
 export default function Projects() {
   return (
     <>
-      <PageTitle lead={LEAD}>proyek</PageTitle>
+      <PageTitle lead={LEAD}>projects</PageTitle>
       <div className="grid">
         {orderedProjects().map((p, i) => (
           <article key={p.slug} className="card r" style={rise(i + 2)}>
-            <Link to={`/proyek/${p.slug}`} className="card-link">
+            <Link to={`/projects/${p.slug}`} className="card-link">
               <Media media={p.cover} priority={i < 2} />
               <h2>{p.title}</h2>
             </Link>

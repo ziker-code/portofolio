@@ -1,9 +1,9 @@
 /**
  * Daftar proyek. Urutan di sini = urutan tampil (yang `featured` naik ke atas).
- * Cerita lengkap tiap proyek (masalah → solusi → hasil) ada di projects/<slug>.md.
+ * Cerita lengkap tiap proyek ada di projects/<slug>.md.
  *
  * Media: taruh foto/video di public/media/projects/ lalu isi `cover`, misalnya
- *   cover: { type: "image", src: "/media/projects/speakable.webp", alt: "..." }
+ *   cover: { type: "image", src: "/media/projects/yugenx.webp", alt: "..." }
  * Selama belum ada foto, kartu memakai ilustrasi garis (`type: "illustration"`).
  */
 
@@ -14,9 +14,9 @@ export type Media =
 export type Project = {
   slug: string;
   title: string;
-  /** 2–3 kalimat untuk kartu */
+  /** 1–2 kalimat untuk kartu */
   summary: string;
-  category: "robotika" | "aplikasi" | "iot" | "lainnya";
+  category: "robotics" | "app" | "web";
   tags: string[];
   /** peranku */
   role: string;
@@ -31,72 +31,131 @@ export type Project = {
 export const ICONS = {
   drone:
     '<circle cx="30" cy="20" r="13"/><circle cx="90" cy="20" r="13"/><circle cx="30" cy="62" r="13"/><circle cx="90" cy="62" r="13"/><path d="M30 20L90 62M90 20L30 62"/><rect x="48" y="31" width="24" height="20" rx="4"/><circle class="a" cx="60" cy="41" r="3"/>',
-  lips: '<path d="M24 42Q42 20 60 32Q78 20 96 42Q78 64 60 56Q42 64 24 42Z"/><path d="M24 42Q60 48 96 42"/><path class="a" d="M8 34v16M14 28v28M106 28v28M112 34v16"/>',
-  silo: '<path d="M28 74V36L60 14L92 36V74Z"/><path d="M46 74V50h28v24"/><path d="M60 14v-6"/><circle class="a" cx="54" cy="62" r="2"/><circle class="a" cx="62" cy="58" r="2"/><circle class="a" cx="66" cy="66" r="2"/>',
-  air: '<rect x="40" y="34" width="40" height="40" rx="5"/><circle cx="60" cy="54" r="8"/><path class="a" d="M48 26q12-10 24 0M40 16q20-16 40 0"/><path d="M84 46h14M84 56h20M84 66h10"/>',
-  ar: '<path d="M60 18l26 14v28L60 74 34 60V32Z"/><path d="M34 32l26 14 26-14M60 46v28"/><path class="a" d="M14 8h10M14 8v10M106 8H96M106 8v10M14 78h10M14 78V68M106 78H96M106 78V68"/>',
-  doc: '<rect x="26" y="8" width="44" height="60" rx="3"/><path d="M34 22h28M34 32h28M34 42h18"/><path class="a" d="M66 50h40v26H66zM66 50l20 14 20-14"/>',
+  marker:
+    '<rect x="38" y="10" width="44" height="44"/><rect class="a" x="46" y="18" width="10" height="10"/><rect x="64" y="18" width="10" height="10"/><rect x="46" y="36" width="10" height="10"/><rect class="a" x="64" y="36" width="10" height="10"/><path d="M60 62v14M53 69h14"/>',
+  web: '<rect x="18" y="12" width="84" height="58" rx="4"/><path d="M18 24h84"/><circle cx="26" cy="18" r="1.5"/><circle cx="32" cy="18" r="1.5"/><path d="M28 36h34M28 44h26M28 52h30"/><rect class="a" x="70" y="34" width="22" height="26" rx="2"/>',
+  coast:
+    '<path d="M12 58q12-10 24 0t24 0 24 0 24 0"/><path d="M12 70q12-10 24 0t24 0 24 0 24 0"/><path class="a" d="M60 8c-9 0-15 7-15 15 0 11 15 22 15 22s15-11 15-22c0-8-6-15-15-15z"/><circle class="a" cx="60" cy="23" r="5"/>',
+  fish: '<path d="M18 36q20-22 50-10 10 4 18 10-8 6-18 10-30 12-50-10z"/><path d="M86 36l16-12v24z"/><circle cx="32" cy="32" r="2"/><path class="a" d="M30 66h14l6-8 6 16 6-8h28"/>',
+  chart:
+    '<path d="M16 72h88"/><rect x="24" y="50" width="12" height="22"/><rect x="44" y="40" width="12" height="32"/><rect x="64" y="30" width="12" height="42"/><path class="a" d="M22 34l22-12 20 8 26-18M82 12h8v8"/>',
+  sheet:
+    '<rect x="26" y="8" width="44" height="60" rx="3"/><path d="M26 24h44M26 38h44M26 52h44M44 8v60"/><path class="a" d="M80 30l14 10-14 10M94 40H74"/>',
+  leaf: '<path d="M28 70C28 36 54 16 94 12c-2 40-24 60-58 60"/><path class="a" d="M28 70C46 52 62 40 80 28"/>',
 } as const;
 export type IconName = keyof typeof ICONS;
 
 export const PROJECTS: Project[] = [
   {
-    slug: "drone-navigasi-indoor",
-    title: "drone navigasi indoor",
+    slug: "yugenx",
+    title: "yugenx",
     summary:
-      "Sistem drone otonom untuk bernavigasi di dalam ruangan, dikerjakan bersama tim multidisiplin.",
-    category: "robotika",
-    tags: ["robotika", "otonom", "drone"],
-    role: "Koordinator tim",
-    cover: { type: "illustration", icon: "drone", alt: "Ilustrasi garis drone quadcopter" },
+      "Autonomous VTOL drone for emergency-aid drops, built for KRTI 2026. I worked on the navigation system, the vision pipeline, and the wiring.",
+    category: "robotics",
+    tags: ["ROS2", "MAVROS2", "Pixhawk", "Raspberry Pi 5", "Hailo-8"],
+    role: "Electrical & software division",
+    year: "2026",
+    cover: { type: "illustration", icon: "drone", alt: "Line drawing of a quadcopter drone" },
     featured: true,
   },
   {
-    slug: "speakable",
-    title: "speakable",
+    slug: "aruco-vision",
+    title: "aruco vision",
     summary:
-      "Aplikasi yang membaca gerak bibir dan suara lalu mengubahnya jadi teks, lengkap dengan saran kalimat AI dan text-to-speech.",
-    category: "aplikasi",
-    tags: ["aplikasi", "ai"],
-    role: "TODO: peranmu di proyek ini",
-    cover: { type: "illustration", icon: "lips", alt: "Ilustrasi garis bibir dan gelombang suara" },
+      "ArUco marker detection for the IPB Robotic Club drone, used to estimate the drone's position and land it precisely on a marker.",
+    category: "robotics",
+    tags: ["Python", "ArUco", "pose estimation"],
+    role: "Software",
+    year: "2026",
+    cover: { type: "illustration", icon: "marker", alt: "Line drawing of an ArUco marker" },
+    featured: true,
   },
   {
-    slug: "talungan-id",
-    title: "talungan.id",
-    summary: "Platform digital yang menghubungkan lumbung padi desa dengan pembeli.",
-    category: "aplikasi",
-    tags: ["aplikasi", "agritech"],
-    role: "TODO: peranmu di proyek ini",
-    cover: { type: "illustration", icon: "silo", alt: "Ilustrasi garis lumbung padi" },
-  },
-  {
-    slug: "sensor-udara-bogor",
-    title: "sensor udara bogor",
-    summary: "Perangkat IoT pintar untuk memantau kualitas udara di Kota Bogor.",
-    category: "iot",
-    tags: ["iot", "sensor"],
-    role: "TODO: peranmu di proyek ini",
-    cover: { type: "illustration", icon: "air", alt: "Ilustrasi garis perangkat sensor udara" },
-  },
-  {
-    slug: "ar-rakit-drone",
-    title: "ar rakit drone",
-    summary: "Platform AR untuk belajar merakit drone: buka, geser, dan gabungkan komponennya.",
-    category: "aplikasi",
-    tags: ["ar", "3d"],
-    role: "TODO: peranmu di proyek ini",
-    cover: { type: "illustration", icon: "ar", alt: "Ilustrasi garis kubus dengan bingkai AR" },
-  },
-  {
-    slug: "ti-auto-report",
-    title: "ti auto-report",
+    slug: "tsa-ipb-website",
+    title: "tsa ipb website",
     summary:
-      "Alat yang membuat raport bulanan PDF dan mengirim email otomatis untuk divisi Talent Improvement TSA IPB.",
-    category: "lainnya",
-    tags: ["otomasi", "pdf"],
-    role: "TODO: peranmu di proyek ini",
-    cover: { type: "illustration", icon: "doc", alt: "Ilustrasi garis dokumen dan amplop" },
+      "Profile website for the Tanoto Scholars Association at IPB. The team can post news and photos from an admin panel without touching code.",
+    category: "web",
+    tags: ["Next.js", "Supabase", "Vercel"],
+    role: "Developer",
+    year: "2026",
+    cover: { type: "illustration", icon: "web", alt: "Line drawing of a browser window" },
+    links: [
+      { label: "live site", href: "https://tsaipb.vercel.app" },
+      { label: "github", href: "https://github.com/ziker-code/tsaipb" },
+    ],
+  },
+  {
+    slug: "seakeeper",
+    title: "seakeeper",
+    summary:
+      "Mobile app where locals, volunteers, and NGOs report threats to the coast with geotagged photos and raise money to restore it. Your sea-creature pet grows as you help.",
+    category: "app",
+    tags: ["React Native", "Expo"],
+    role: "Developer (team project)",
+    year: "2026",
+    cover: { type: "illustration", icon: "coast", alt: "Line drawing of waves and a map pin" },
+    links: [{ label: "github", href: "https://github.com/marimoria/seakeeper-app" }],
+  },
+  {
+    slug: "fisherchain-id",
+    title: "fisherchain.id",
+    summary:
+      "Web app for fishing cooperatives: live stock and fish prices, cold-storage temperature alerts from IoT sensors, and direct orders from restaurants.",
+    category: "app",
+    tags: ["Expo", "React Native Web", "Supabase", "PWA"],
+    role: "Developer",
+    year: "2026",
+    cover: { type: "illustration", icon: "fish", alt: "Line drawing of a fish and a pulse line" },
+    links: [
+      { label: "live app", href: "https://fisherchain-app.vercel.app" },
+      { label: "github", href: "https://github.com/ziker-code/fisherchain-app" },
+    ],
+  },
+  {
+    slug: "artanaya",
+    title: "artanaya",
+    summary:
+      "Prototype of a sharia crowdfunding platform that connects coastal fishers and fish farmers with small investors, with credit scoring and fraud checks built in.",
+    category: "web",
+    tags: ["React", "TypeScript", "Supabase", "PWA"],
+    role: "Frontend developer",
+    year: "2026",
+    cover: { type: "illustration", icon: "chart", alt: "Line drawing of a rising bar chart" },
+    links: [
+      { label: "live app", href: "https://artanaya.vercel.app" },
+      { label: "github", href: "https://github.com/ziker-code/artanaya" },
+    ],
+  },
+  {
+    slug: "autoconvert",
+    title: "autoconvert",
+    summary:
+      "Chrome extension that fills in the IPB Student Portal activity log from an Excel file, photos included, so you don't have to type every entry by hand.",
+    category: "app",
+    tags: ["Chrome extension", "JavaScript", "SheetJS"],
+    role: "Solo project",
+    year: "2026",
+    cover: {
+      type: "illustration",
+      icon: "sheet",
+      alt: "Line drawing of a spreadsheet and an arrow",
+    },
+    links: [
+      { label: "website", href: "https://autoconvert-ipb.vercel.app" },
+      { label: "github", href: "https://github.com/ziker-code/autoconvert" },
+    ],
+  },
+  {
+    slug: "releaf",
+    title: "releaf",
+    summary: "My first website: a marketplace for eco-friendly and sustainable products.",
+    category: "web",
+    tags: ["React", "Vite", "Tailwind CSS"],
+    role: "Solo project",
+    year: "2025",
+    cover: { type: "illustration", icon: "leaf", alt: "Line drawing of a leaf" },
+    links: [{ label: "github", href: "https://github.com/ziker-code/releaf-website" }],
   },
 ];
 

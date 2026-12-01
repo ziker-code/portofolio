@@ -26,7 +26,7 @@ export function pageMeta({
     { title },
     { name: "description", content: desc },
     { property: "og:site_name", content: site.name },
-    { property: "og:locale", content: "id_ID" },
+    { property: "og:locale", content: "en_US" },
     { property: "og:type", content: "website" },
     { property: "og:title", content: title },
     { property: "og:description", content: desc },
@@ -45,7 +45,7 @@ export function pageMeta({
       { property: "og:image:type", content: "image/jpeg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Meja kerja 3D Ziker dengan lengan robot" },
+      { property: "og:image:alt", content: "Ziker's 3D workbench with a robot arm" },
       { name: "twitter:image", content: image },
     );
   }
