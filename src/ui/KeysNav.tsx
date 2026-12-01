@@ -3,21 +3,17 @@ import { useWorld } from "~/store/useWorld";
 
 /**
  * Tombol HTML di bawah layar: jalan pintas keyboard (Tab + Enter) dan sentuh.
- * Menekan tombol di sini menyuruh lengan menekan tombol 3D yang sama.
+ * Menekan tombol di sini menyuruh lengan menekan tombol 3D yang sama; setelah
+ * tombol amblas, halamannya terbuka.
  */
-export default function KeysNav() {
+export default function KeysNav({ hidden = false }: { hidden?: boolean }) {
   const pressKey = useWorld((s) => s.pressKey);
-  const active = useWorld((s) => s.active);
   return (
-    <div className="bottom">
+    // inert: saat halaman terbuka tombol ini tersembunyi dan tidak bisa difokus
+    <div className="bottom" inert={hidden} aria-hidden={hidden || undefined}>
       <nav className="keys" aria-label="Menu">
         {SECTIONS.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            aria-current={active === s.id ? "true" : undefined}
-            onClick={() => pressKey(s.id)}
-          >
+          <button key={s.id} type="button" onClick={() => pressKey(s.id)}>
             {s.label}
           </button>
         ))}

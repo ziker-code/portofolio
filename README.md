@@ -20,6 +20,19 @@ npm run dev        # http://localhost:5173
 | `npm run lint`      | ESLint                                              |
 | `npm run format`    | Prettier                                            |
 
+## Mengubah konten
+
+Semua teks ada di `src/content/`. Mengubahnya tidak perlu menyentuh kode 3D atau komponen.
+
+| File                             | Isi                                                     |
+| -------------------------------- | ------------------------------------------------------- |
+| `site.ts`                        | Nama, email, tautan sosial, isi halaman home dan kontak |
+| `about.ts`                       | Profil, spesifikasi, alat, riwayat, tautan CV           |
+| `projects.ts`                    | Daftar proyek (urutan, ringkasan, peran, tag, media)    |
+| `projects/<slug>.md`             | Cerita proyek: masalah → solusi → hasil                 |
+
+Foto dan video proyek ditaruh di `public/media/projects/`. Proyek baru otomatis mendapat halaman `/proyek/<slug>` dan ikut di-prerender. Cari `TODO(ziker)` untuk bagian yang masih perlu diisi.
+
 ## Deploy (Cloudflare Workers, aset statis)
 
 Proyek Cloudflare `portofolio` terhubung ke repo ini dengan pengaturan:

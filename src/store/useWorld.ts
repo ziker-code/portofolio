@@ -6,28 +6,39 @@ type WorldState = {
   status: string;
   /** halaman yang terakhir dipilih (menentukan warna LED) */
   active: SectionId | null;
-  /** permintaan tekan dari UI; `n` naik setiap permintaan agar tekan berulang tetap terbaca */
-  pressRequest: { id: SectionId; n: number } | null;
+  /**
+   * Permintaan tekan dari UI; `n` naik setiap permintaan agar tekan berulang tetap
+   * terbaca. `fire: false` = hanya animasi (halaman sudah dibuka lewat tab).
+   */
+  pressRequest: { id: SectionId; n: number; fire: boolean } | null;
+  /** dipanggil saat lengan benar-benar menekan tombol; diisi oleh layout (navigasi) */
+  onPressed: ((id: SectionId) => void) | null;
   /** true bila canvas 3D sudah siap */
   sceneReady: boolean;
-  /** true bila halaman konten terbuka (kamera jauh). Dipakai mulai Tahap 2–3. */
+  /** true bila halaman konten terbuka (URL selain "/") */
   pageOpen: boolean;
 
   setStatus: (s: string) => void;
   setActive: (id: SectionId | null) => void;
-  pressKey: (id: SectionId) => void;
+  pressKey: (id: SectionId, fire?: boolean) => void;
   setSceneReady: (v: boolean) => void;
+  setPageOpen: (v: boolean) => void;
+  setOnPressed: (fn: ((id: SectionId) => void) | null) => void;
 };
 
 export const useWorld = create<WorldState>((set) => ({
   status: "mengikuti kursor",
   active: null,
   pressRequest: null,
+  onPressed: null,
   sceneReady: false,
   pageOpen: false,
 
   setStatus: (status) => set({ status }),
   setActive: (active) => set({ active }),
-  pressKey: (id) => set((s) => ({ pressRequest: { id, n: (s.pressRequest?.n ?? 0) + 1 } })),
+  pressKey: (id, fire = true) =>
+    set((s) => ({ pressRequest: { id, fire, n: (s.pressRequest?.n ?? 0) + 1 } })),
   setSceneReady: (sceneReady) => set({ sceneReady }),
+  setPageOpen: (pageOpen) => set({ pageOpen }),
+  setOnPressed: (onPressed) => set({ onPressed }),
 }));

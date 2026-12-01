@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "react-router dev",
-    "build": "react-router build",
+    "build": "react-router build && node scripts/postbuild.mjs",
     "preview": "vite preview --outDir build/client",
     "typecheck": "react-router typegen && tsc",
     "lint": "eslint .",
@@ -25,6 +25,7 @@
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
     "isbot": "^5.2.5",
+    "marked": "^18.4.0",
     "postprocessing": "^6.39.6",
     "react": "~19.3",
     "react-dom": "~19.3",

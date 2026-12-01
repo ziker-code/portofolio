@@ -128,7 +128,10 @@ export default function RobotArm({ reducedMotion }: { reducedMotion: boolean }) 
       if (e.type === "state") s.setStatus(statusText(brain));
       if (e.type === "pressed") {
         const sec = SECTIONS.find((x) => x.id === e.id);
-        if (sec) s.setActive(sec.id);
+        if (sec) {
+          s.setActive(sec.id);
+          s.onPressed?.(sec.id);
+        }
       }
     }
   };
@@ -147,7 +150,7 @@ export default function RobotArm({ reducedMotion }: { reducedMotion: boolean }) 
           smooth.tip.y - KEY_TOP - 0.35,
           smooth.tip.z - key.z,
         );
-        handle(requestPress(brain, key, true, d));
+        handle(requestPress(brain, key, req.fire, d));
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [brain],
