@@ -1,0 +1,16 @@
+node_modules/
+build/
+.react-router/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+
+# foto contoh lengan dari internet: hanya acuan lokal, jangan ikut dipublikasikan
+reference/*.png
+reference/*.jpg
+
+# pengaturan lokal Claude Code
+.claude/

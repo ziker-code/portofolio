@@ -1,0 +1,35 @@
+/* Token sistem desain (PRD § Sistem desain). Situs selalu bertema gelap. */
+:root {
+  color-scheme: dark;
+
+  /* warna UI */
+  --void: #08080a;
+  --ink: #e9e9e7;
+  --soft: #a3a5a9;
+  --dim: #6f7277;
+  --line: rgba(255, 255, 255, 0.14);
+  --acc: #f08a4b;
+
+  /* warna scene (dibaca juga oleh kode 3D lewat src/lib/palette.ts) */
+  --desk: #efefec;
+  --arm-shell: #e4e6e8; /* cangkang lengan: aluminium putih satin, mengikuti foto acuan */
+  --arm-joint: #1b1c1f; /* cincin sendi & gripper: hitam */
+  --led-home: #ffb020;
+  --led-proyek: #30d0ff;
+  --led-tentang: #50e070;
+  --led-kontak: #ff6a8a;
+
+  /* tipografi */
+  --serif: "Crimson Pro Variable", "Crimson Pro", Georgia, serif;
+  --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --fs-title: clamp(40px, 6vw, 56px);
+  --fs-lead: 19px;
+  --fs-body: 18px;
+  --fs-meta: 12px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-page: 0.8s;
+  --delay-page: 0.45s;
+  --stagger: 80ms;
+}

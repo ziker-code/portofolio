@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Arm Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, a maker's workbench floating alone in space
+   IDEA: a white desk adrift in a starfield; the camera pulls back and the desk becomes the backdrop of each page
+   PICTURE: full-screen 3D: grey grid floor fading into stars, white desk, metallic arm, messy tools
+   COLOUR and TYPE: near-black void, greys and white, one warm accent for active state; Crimson Pro + JetBrains Mono
+   LAYOUT: canvas fills the viewport; pages are a transparent column over the far-away desk */
+:root{color-scheme:dark;--void:#08080a;--ink:#e9e9e7;--soft:#a3a5a9;--dim:#6f7277;--line:rgba(255,255,255,.14);--acc:#f08a4b;--mono:"JetBrains Mono",ui-monospace,monospace;--serif:"Crimson Pro",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--ink);font:18px/1.6 var(--serif);overflow:hidden}
+#stage{position:fixed;inset:0;cursor:none;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+
+.top{position:fixed;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;pointer-events:none;z-index:6;transition:opacity .4s}
+.brand{font-size:22px;font-weight:600;line-height:1.1}
+.brand span{display:block;font:12px var(--mono);color:var(--dim);margin-top:4px}
+.chip{font:12px var(--mono);color:var(--soft);background:rgba(20,21,24,.6);border:1px solid var(--line);border-radius:999px;padding:7px 14px;display:flex;align-items:center;gap:8px;backdrop-filter:blur(8px)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.bottom{position:fixed;left:0;right:0;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;padding:0 12px;z-index:4;transition:opacity .4s}
+.keys{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+.keys button{font-size:17px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgba(20,21,24,.55);cursor:pointer;backdrop-filter:blur(8px)}
+.keys button:hover{border-color:rgba(255,255,255,.4)}
+.hint{font:12px var(--mono);color:var(--dim);text-align:center;margin:0}
+body.far .bottom,body.far .chip{opacity:0;pointer-events:none}
+
+/* ---- halaman transparan ---- */
+.ui{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;z-index:5;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s linear .5s}
+.ui.on{opacity:1;visibility:visible;transition:opacity .8s .45s,visibility 0s}
+.scrim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,8,10,.2),rgba(8,8,10,.72) 16%,rgba(8,8,10,.72) 56%,rgba(8,8,10,.05) 80%)}
+.col{position:relative;width:min(780px,100%);margin-left:max(20px,calc(50% - 560px));padding:70px 24px 120px}
+.unav{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;margin-bottom:40px}
+.back{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:999px;min-height:44px;padding:0 18px 0 14px;cursor:pointer;font-size:17px;display:flex;align-items:center;gap:8px}
+.back:hover{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.08)}
+.tabs{display:flex;gap:4px 20px;flex-wrap:wrap}
+.tabs button{border:0;background:none;cursor:pointer;font-size:19px;min-height:44px;padding:0 2px;color:#d6d6d3}
+.tabs button:hover{color:#fff}
+.tabs button[aria-current=true]{color:var(--acc)}
+.page h1{font-size:clamp(40px,6vw,56px);line-height:1.05;font-weight:500;margin:0 0 8px;text-wrap:balance;display:flex;align-items:center;gap:14px}
+.page h1 svg{width:24px;height:24px;opacity:.55}
+.lead{color:var(--soft);font-size:19px;margin:0 0 44px}
+.page h2{font-size:26px;font-weight:500;margin:46px 0 14px}
+.page p{margin:0 0 14px;color:#d2d3d1}
+.meta{font:12px var(--mono);color:var(--dim)}
+.r{animation:rise .7s both cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 40px}
+.card .img{aspect-ratio:16/10;border-radius:4px;overflow:hidden;background:radial-gradient(120% 120% at 30% 20%,#34363b,#17181b);position:relative;border:1px solid rgba(255,255,255,.06);transition:transform .35s,border-color .35s}
+.card:hover .img{transform:translateY(-4px);border-color:rgba(255,255,255,.2)}
+.card .img::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:20px 20px}
+.card svg{position:absolute;inset:12% 18%;width:64%;height:76%}
+.card svg *{fill:none;stroke:#e6e6e3;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.card svg .a{stroke:var(--acc)}
+.card h3{font-size:24px;font-weight:500;margin:18px 0 8px;line-height:1.2}
+.card p{font-size:17px;color:#c7c8c6}
+.tags{display:flex;gap:14px;flex-wrap:wrap;font:12px var(--mono);color:var(--dim)}
+
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 20px;font-size:17px}
+dt{font:12px var(--mono);color:var(--dim);padding-top:5px}
+dd{margin:0}
+.skills{display:flex;flex-wrap:wrap;gap:8px}
+.skills span{font:13px var(--mono);border:1px solid var(--line);padding:6px 12px;border-radius:999px;color:#d6d6d3}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:20px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.tl li::before{content:"";width:9px;height:9px;margin-top:9px;border-radius:50%;border:1.5px solid var(--acc)}
+
+.form{display:grid;gap:18px;max-width:520px}
+.form label{display:grid;gap:6px;font:12px var(--mono);color:var(--dim)}
+.form input,.form textarea{font:18px var(--serif);background:rgba(255,255,255,.03);border:0;border-bottom:1px solid rgba(255,255,255,.3);padding:10px 4px;border-radius:0}
+.form textarea{min-height:120px;resize:vertical;border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:10px 12px}
+.form input:focus,.form textarea:focus{outline:none;border-color:var(--acc)}
+.send{justify-self:start;min-height:46px;padding:0 24px;border-radius:999px;border:1px solid var(--acc);background:rgba(240,138,75,.12);cursor:pointer;font-size:18px}
+.send:hover{background:rgba(240,138,75,.25)}
+.out{font-size:16px;color:var(--soft);min-height:1.5em;margin:0}
+.lnk{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:34px;font-size:18px}
+.lnk span{border-bottom:1px solid rgba(255,255,255,.25)}
+
+@media(max-width:760px){
+ .scrim{background:rgba(8,8,10,.66)}
+ .col{margin:0 auto;padding:92px 18px 100px}
+ .grid,.split{grid-template-columns:minmax(0,1fr)}
+ .brand{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){.r{animation:none}.ui,.ui.on{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand">ziker<span>portofolio · prototipe</span></div>
+  <div class="chip" role="status"><i id="led"></i><span id="status">mengikuti kursor</span></div>
+</header>
+
+<div class="ui" id="ui" aria-hidden="true">
+  <div class="scrim"></div>
+  <div class="col">
+    <div class="unav">
+      <button class="back" id="back">← kembali ke meja</button>
+      <nav class="tabs" id="tabs" aria-label="Halaman"></nav>
+    </div>
+    <main class="page" id="page"></main>
+  </div>
+</div>
+
+<div class="bottom">
+  <nav class="keys" id="keysNav" aria-label="Menu"></nav>
+  <p class="hint">gerakkan kursor · klik tombol di meja · diam 3 detik untuk lihat tingkahnya</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AMP = reduce ? 0.4 : 1;
+
+/* ================= KONTEN (isi contoh, ganti dengan punyamu) ================= */
+const SECTIONS = [
+  {id:'home', label:'home', led:0xffb020},
+  {id:'proyek', label:'proyek', led:0x30d0ff},
+  {id:'tentang', label:'tentang', led:0x50e070},
+  {id:'kontak', label:'kontak', led:0xff6a8a}
+];
+const ICONS = {
+  drone:'<circle cx="30" cy="20" r="13"/><circle cx="90" cy="20" r="13"/><circle cx="30" cy="62" r="13"/><circle cx="90" cy="62" r="13"/><path d="M30 20L90 62M90 20L30 62"/><rect x="48" y="31" width="24" height="20" rx="4"/><circle class="a" cx="60" cy="41" r="3"/>',
+  lips:'<path d="M24 42Q42 20 60 32Q78 20 96 42Q78 64 60 56Q42 64 24 42Z"/><path d="M24 42Q60 48 96 42"/><path class="a" d="M8 34v16M14 28v28M106 28v28M112 34v16"/>',
+  silo:'<path d="M28 74V36L60 14L92 36V74Z"/><path d="M46 74V50h28v24"/><path d="M60 14v-6"/><circle class="a" cx="54" cy="62" r="2"/><circle class="a" cx="62" cy="58" r="2"/><circle class="a" cx="66" cy="66" r="2"/>',
+  air:'<rect x="40" y="34" width="40" height="40" rx="5"/><circle cx="60" cy="54" r="8"/><path class="a" d="M48 26q12-10 24 0M40 16q20-16 40 0"/><path d="M84 46h14M84 56h20M84 66h10"/>',
+  ar:'<path d="M60 18l26 14v28L60 74 34 60V32Z"/><path d="M34 32l26 14 26-14M60 46v28"/><path class="a" d="M14 8h10M14 8v10M106 8H96M106 8v10M14 78h10M14 78V68M106 78H96M106 78V68"/>',
+  doc:'<rect x="26" y="8" width="44" height="60" rx="3"/><path d="M34 22h28M34 32h28M34 42h18"/><path class="a" d="M66 50h40v26H66zM66 50l20 14 20-14"/>'
+};
+const PROJECTS = [
+  {t:'drone navigasi indoor', ic:'drone', d:'Sistem drone otonom untuk bernavigasi di dalam ruangan, dikerjakan bersama tim multidisiplin. Aku memegang koordinasi tim.', tags:['robotika','otonom']},
+  {t:'speakable', ic:'lips', d:'Aplikasi yang membaca gerak bibir dan suara lalu mengubahnya jadi teks, lengkap dengan saran kalimat AI dan text-to-speech.', tags:['aplikasi','ai']},
+  {t:'talungan.id', ic:'silo', d:'Platform digital yang menghubungkan lumbung padi desa dengan pembeli.', tags:['aplikasi','agritech']},
+  {t:'sensor udara bogor', ic:'air', d:'Perangkat IoT pintar untuk memantau kualitas udara di Kota Bogor.', tags:['iot','sensor']},
+  {t:'ar rakit drone', ic:'ar', d:'Platform AR untuk belajar merakit drone: buka, geser, dan gabungkan komponennya.', tags:['ar','3d']},
+  {t:'ti auto-report', ic:'doc', d:'Alat yang membuat raport bulanan PDF dan mengirim email otomatis untuk divisi Talent Improvement TSA IPB.', tags:['otomasi','pdf']}
+];
+const SKILLS = ['C++','Java','JavaScript','Three.js','IoT & sensor','drone & robotika','koordinasi tim'];
+const SPEC = [['kampus','IPB University'],['lokasi','Bogor, Indonesia'],['peran','koordinator tim drone'],['minat','teknologi, pertanian, rekayasa']];
+const TIMELINE = ['Tim drone navigasi indoor otonom','Bogor Innovation Award: perangkat kualitas udara','Hackathon GDGoC ITB','Persiapan KRTI 2027'];
+const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>';
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const d = i => `style="animation-delay:${(0.08*i).toFixed(2)}s"`;
+const VIEWS = {
+  home: () => `
+    <h1 class="r">halo, aku ziker ${EYE}</h1>
+    <p class="lead r" ${d(1)}>mahasiswa IPB University yang suka membangun hal-hal yang bergerak dan berpikir.</p>
+    <p class="r" ${d(2)}>Kebanyakan waktuku habis di antara solder, sensor, dan editor kode: merakit drone, mengoprek robot, lalu membuat aplikasi yang menyambungkan semuanya ke orang yang memakainya.</p>
+    <p class="r" ${d(3)}>Meja yang kamu lihat di belakang tulisan ini adalah tempat kerjaku. Lengan robotnya asistenku: dia yang menekan tombol untukmu.</p>
+    <h2 class="r" ${d(4)}>sekarang sedang</h2>
+    <ul class="tl r" ${d(5)}><li>memimpin tim drone untuk navigasi indoor otonom</li><li>membangun aplikasi lewat layanan jasa pembuatan aplikasi</li><li>bereksperimen dengan web 3D, salah satunya situs ini</li></ul>
+    <p class="meta r" ${d(6)} style="margin-top:30px">isi contoh, ganti dengan datamu</p>`,
+  proyek: () => `
+    <h1 class="r">proyek ${EYE}</h1>
+    <p class="lead r" ${d(1)}>beberapa hal yang sudah dan sedang kubangun.</p>
+    <div class="grid">${PROJECTS.map((p, i) => `
+      <article class="card r" ${d(i + 2)}>
+        <div class="img"><svg viewBox="0 0 120 82" aria-hidden="true">${ICONS[p.ic]}</svg></div>
+        <h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>
+        <div class="tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}<span>github ↗</span></div>
+      </article>`).join('')}</div>
+    <p class="meta" style="margin-top:40px">isi contoh, kotak gambar nanti diganti foto atau video proyekmu</p>`,
+  tentang: () => `
+    <h1 class="r">tentang ${EYE}</h1>
+    <p class="lead r" ${d(1)}>teknologi, pertanian, dan rekayasa, dalam satu meja.</p>
+    <p class="r" ${d(2)}>Aku paling betah kerja berbasis proyek dan kompetisi: ada masalah nyata, ada tenggat, dan ada tim yang harus bergerak bareng. Di tim drone aku sering memegang peran koordinasi, menjembatani anak mekanik, elektronik, dan software.</p>
+    <div class="split r" ${d(3)}>
+      <div><h2>spesifikasi</h2><dl>${SPEC.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
+      <div><h2>alat yang kupakai</h2><div class="skills">${SKILLS.map(s => `<span>${esc(s)}</span>`).join('')}</div></div>
+    </div>
+    <h2 class="r" ${d(4)}>riwayat</h2>
+    <ul class="tl r" ${d(5)}>${TIMELINE.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <p class="meta" style="margin-top:30px">isi contoh, ganti dengan datamu</p>`,
+  kontak: () => `
+    <h1 class="r">kontak ${EYE}</h1>
+    <p class="lead r" ${d(1)}>punya proyek, lomba, atau ide gila? kirim pesan.</p>
+    <form class="form r" ${d(2)} id="form">
+      <label>nama<input name="n" autocomplete="name" required></label>
+      <label>email<input name="e" type="email" autocomplete="email" required></label>
+      <label>pesan<textarea name="m" required></textarea></label>
+      <button class="send" type="submit">kirim pesan</button>
+      <p class="out" id="out" role="status"></p>
+    </form>
+    <div class="lnk r" ${d(3)}><span>nama@contoh.com</span><span>github</span><span>linkedin</span><span>instagram</span></div>
+    <p class="meta" style="margin-top:30px">isi contoh · form ini belum terhubung ke email</p>`
+};
+
+/* ================= RENDERER & RUANG HAMPA ================= */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+
+const VOID = 0x08080a;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(VOID);
+scene.fog = new THREE.FogExp2(VOID, 0.012);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 400);
+
+// environment map buatan supaya logam terlihat metalik
+{
+  const pm = new THREE.PMREMGenerator(renderer);
+  const es = new THREE.Scene();
+  es.add(new THREE.Mesh(new THREE.BoxGeometry(30, 30, 30), new THREE.MeshBasicMaterial({color:0x151619, side:THREE.BackSide})));
+  const panelM = new THREE.MeshBasicMaterial({color:0xffffff, side:THREE.DoubleSide});
+  const add = (w, h, x, y, z, rx, ry, c=1) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), c === 1 ? panelM : new THREE.MeshBasicMaterial({color:c, side:THREE.DoubleSide})); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); es.add(m); };
+  add(10, 10, 0, 14, 0, Math.PI/2, 0);
+  add(8, 5, -14, 4, 2, 0, Math.PI/2, 0x9aa4b8);
+  add(5, 8, 14, 5, -4, 0, -Math.PI/2, 0xd8d8d8);
+  add(12, 3, 0, 2, 14, 0, 0, 0x555860);
+  scene.environment = pm.fromScene(es, 0.04).texture;
+}
+
+scene.add(new THREE.HemisphereLight(0xc6ccd6, 0x111113, 0.35));
+const spot = new THREE.SpotLight(0xffffff, 1.7, 45, 0.6, 0.75, 1);
+spot.position.set(2.5, 14, 6); spot.target.position.set(0, 0, 0.3);
+spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048);
+spot.shadow.camera.near = 4; spot.shadow.camera.far = 32; spot.shadow.bias = -0.0004;
+scene.add(spot, spot.target);
+const rim = new THREE.DirectionalLight(0x8fa3ff, 0.45); rim.position.set(-8, 6, -10); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffffff, 0.25); fill.position.set(6, 4, 10); scene.add(fill);
+
+// bintang
+const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+function stars(n, rMin, rMax, size, op){
+  const p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = rMin + Math.random() * (rMax - rMin), s = Math.sqrt(1 - u*u);
+    p[i*3] = r * s * Math.cos(a); p[i*3+1] = Math.abs(r * u) * 0.9 + 2; p[i*3+2] = r * s * Math.sin(a);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({size, map:dot, transparent:true, opacity:op, depthWrite:false, fog:false, color:0xffffff}));
+}
+const starGroup = new THREE.Group(); scene.add(starGroup);
+const starsA = stars(2600, 90, 160, 0.55, 0.75), starsB = stars(260, 80, 140, 1.3, 0.9), starsC = stars(60, 70, 120, 2.2, 0.8);
+starsC.material.color.setHex(0xcfd8ff);
+starGroup.add(starsA, starsB, starsC);
+
+// lantai abu-abu dengan grid yang memudar ke kegelapan
+const FLOOR = -4;
+{
+  const N = 2048, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+  g.fillStyle = '#2c2d30'; g.fillRect(0, 0, N, N);
+  const cell = N / 40;
+  for (let i = 0; i <= 40; i++) {
+    g.strokeStyle = i % 5 ? 'rgba(140,144,150,.22)' : 'rgba(160,164,170,.38)'; g.lineWidth = i % 5 ? 1.5 : 2.5;
+    g.beginPath(); g.moveTo(i * cell, 0); g.lineTo(i * cell, N); g.stroke();
+    g.beginPath(); g.moveTo(0, i * cell); g.lineTo(N, i * cell); g.stroke();
+  }
+  g.globalCompositeOperation = 'destination-in';
+  const gr = g.createRadialGradient(N/2, N/2, 0, N/2, N/2, N/2);
+  gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.35, 'rgba(0,0,0,.9)'); gr.addColorStop(0.75, 'rgba(0,0,0,.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, N, N);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.encoding = THREE.sRGBEncoding;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({map:t, transparent:true, roughness:0.92, depthWrite:false}));
+  floor.rotation.x = -Math.PI/2; floor.position.y = FLOOR; floor.receiveShadow = true; scene.add(floor);
+}
+
+/* ================= MATERIAL & HELPER ================= */
+const M = (c, r=0.6, m=0) => new THREE.MeshStandardMaterial({color:c, roughness:r, metalness:m});
+const mWhite = M(0xefefec, 0.5), mWhiteLeg = M(0xe2e2df, 0.45, 0.1);
+const mMetal = M(0x9aa0a7, 0.3, 0.9), mGraphite = M(0x34373c, 0.42, 0.7), mChrome = M(0xdfe2e6, 0.15, 1);
+const mRubber = M(0x1d1e21, 0.85), mPlastic = M(0x8e9298, 0.55, 0.05);
+function mesh(geo, mat, x=0, y=0, z=0, parent=scene){
+  const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z);
+  o.castShadow = true; o.receiveShadow = true; parent.add(o); return o;
+}
+function group(x=0, y=0, z=0, ry=0, parent=scene){ const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); return g; }
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+/* ================= MEJA PUTIH ================= */
+mesh(new THREE.BoxGeometry(9.4, 0.2, 5.6), mWhite, 0, -0.1, 0.3);
+[[-4.45,-2.2],[4.45,-2.2],[-4.45,2.8],[4.45,2.8]].forEach(([x,z]) => mesh(new THREE.BoxGeometry(0.16, 3.8, 0.16), mWhiteLeg, x, -2.1, z));
+mesh(new THREE.BoxGeometry(8.9, 0.12, 0.1), mWhiteLeg, 0, -0.32, -2.2);
+
+// cutting pad bergrid
+{
+  const c = document.createElement('canvas'); c.width = 1480; c.height = 680; const g = c.getContext('2d');
+  g.fillStyle = '#2f5546'; g.fillRect(0, 0, c.width, c.height);
+  for (let x = 0; x <= c.width; x += 20) { g.strokeStyle = x % 100 ? 'rgba(220,240,230,.18)' : 'rgba(230,245,235,.42)'; g.lineWidth = x % 100 ? 1 : 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, c.height); g.stroke(); }
+  for (let y = 0; y <= c.height; y += 20) { g.strokeStyle = y % 100 ? 'rgba(220,240,230,.18)' : 'rgba(230,245,235,.42)'; g.lineWidth = y % 100 ? 1 : 2; g.beginPath(); g.moveTo(0, y); g.lineTo(c.width, y); g.stroke(); }
+  g.strokeStyle = 'rgba(240,250,245,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, c.height); g.lineTo(c.height * 0.9, 0); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.encoding = THREE.sRGBEncoding;
+  mesh(new THREE.BoxGeometry(7.4, 0.03, 3.4), [M(0x2a4b3e,0.9), M(0x2a4b3e,0.9), new THREE.MeshStandardMaterial({map:t, roughness:0.85}), M(0x2a4b3e,0.9), M(0x2a4b3e,0.9), M(0x2a4b3e,0.9)], -0.1, 0.015, 0.55).rotation.y = -0.02;
+}
+
+/* ================= OBENG ================= */
+function screwdriver(col, len=1.0, parent=scene){
+  const g = new THREE.Group(); parent.add(g);
+  mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.42, 8), M(col, 0.5), 0, 0.21, 0, g);
+  mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 8), mRubber, 0, 0.02, 0, g);
+  mesh(new THREE.CylinderGeometry(0.06, 0.085, 0.08, 8), mRubber, 0, 0.45, 0, g);
+  mesh(new THREE.CylinderGeometry(0.022, 0.022, len*0.6, 10), mChrome, 0, 0.49 + len*0.3, 0, g);
+  mesh(new THREE.BoxGeometry(0.05, 0.07, 0.012), mChrome, 0, 0.5 + len*0.6, 0, g);
+  return g;
+}
+function lyingScrewdriver(col, x, z, ry, len){
+  const h = group(x, 0.1, z, ry); const s = screwdriver(col, len, h); s.rotation.z = Math.PI/2; s.rotation.x = rnd(0, 6); return h;
+}
+lyingScrewdriver(0xd94f2b, -3.5, 0.5, 0.6, 1.0);
+lyingScrewdriver(0x2b2e33, -2.9, 0.15, 2.2, 0.8);
+lyingScrewdriver(0xe6e6e3, 2.4, 0.2, -0.9, 1.1);
+lyingScrewdriver(0x3f6fd9, 3.7, 2.3, 2.9, 0.7);
+
+/* ================= BAUT & MUR ================= */
+function bolt(parent, x, y, z, s=1){
+  const g = group(x, y, z, rnd(0, 6), parent); g.scale.setScalar(s);
+  mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 6), mChrome, 0, 0.025, 0, g);
+  mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.28, 10), mMetal, 0, 0.19, 0, g);
+  return g;
+}
+function nut(parent, x, y, z){ const n = mesh(new THREE.TorusGeometry(0.05, 0.022, 6, 6), mChrome, x, y, z, parent); n.rotation.set(Math.PI/2, 0, rnd(0, 6)); return n; }
+for (let i = 0; i < 6; i++) { const b = bolt(scene, rnd(1.6, 3.3), 0.03, rnd(0.2, 0.9)); b.rotation.set(Math.PI/2, 0, rnd(0, 6)); }
+for (let i = 0; i < 5; i++) nut(scene, rnd(-3.8, -2.6), 0.03, rnd(1.0, 2.2));
+
+/* ================= WADAH ORGANIZER ================= */
+{
+  const bx = group(3.15, 0, -1.15, -0.12);
+  const W = 1.9, D = 1.25, H = 0.42, T = 0.045;
+  mesh(new THREE.BoxGeometry(W, T, D), mPlastic, 0, T/2, 0, bx);
+  [[0, D/2], [0, -D/2]].forEach(([x, z]) => mesh(new THREE.BoxGeometry(W, H, T), mPlastic, x, H/2, z, bx));
+  [[-W/2, 0], [W/2, 0]].forEach(([x, z]) => mesh(new THREE.BoxGeometry(T, H, D), mPlastic, x, H/2, z, bx));
+  mesh(new THREE.BoxGeometry(T, H*0.85, D), mPlastic, -0.15, H*0.42, 0, bx);
+  mesh(new THREE.BoxGeometry(W/2 + 0.15, H*0.85, T), mPlastic, 0.45, H*0.42, 0, bx);
+  // obeng berdiri di kompartemen kiri
+  [[0xd94f2b, -0.75, -0.3, 0.12], [0x2b2e33, -0.5, -0.1, -0.08], [0xe6e6e3, -0.65, 0.25, 0.15], [0x3f6fd9, -0.4, 0.35, -0.12]].forEach(([c, x, z, t]) => {
+    const h = group(x, 0.05, z, 0, bx); const s = screwdriver(c, 0.9, h); s.rotation.x = Math.PI; s.position.y = 1.12; h.rotation.z = t; h.rotation.x = t * 0.7;
+  });
+  // baut & mur di kompartemen kanan
+  for (let i = 0; i < 9; i++) { const b = bolt(bx, rnd(0.0, 0.85), 0.06, rnd(-0.5, -0.1), 0.9); b.rotation.set(Math.PI/2 + rnd(-0.3, 0.3), 0, rnd(0, 6)); b.position.y = 0.06 + rnd(0, 0.08); }
+  for (let i = 0; i < 8; i++) nut(bx, rnd(0.05, 0.85), 0.07 + rnd(0, 0.05), rnd(0.12, 0.5));
+}
+
+/* ================= SOLDER STATION ================= */
+const ironTip = new THREE.Vector3();
+{
+  const st = group(-3.25, 0, -1.1, 0.25);
+  mesh(new THREE.BoxGeometry(1.15, 0.5, 0.85), mGraphite, 0, 0.25, 0, st);
+  const c = document.createElement('canvas'); c.width = 256; c.height = 110; const g = c.getContext('2d');
+  g.fillStyle = '#0b0d0c'; g.fillRect(0, 0, 256, 110); g.fillStyle = '#ff7a2f'; g.font = '700 70px "JetBrains Mono", monospace'; g.textBaseline = 'middle'; g.fillText('350°', 18, 58);
+  const disp = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.2), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), toneMapped:false}));
+  disp.position.set(-0.2, 0.3, 0.426); st.add(disp);
+  const knob = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 20), mChrome, 0.3, 0.27, 0.45, st); knob.rotation.x = Math.PI/2;
+  mesh(new THREE.SphereGeometry(0.03, 10, 8), new THREE.MeshBasicMaterial({color:0x5cff8a, toneMapped:false}), 0.3, 0.12, 0.43, st);
+
+  // dudukan solder: alas, spons, pegas spiral, solder
+  const sd = group(-2.15, 0, -1.25, 0);
+  mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.08, 28), mGraphite, 0, 0.04, 0, sd);
+  mesh(new THREE.BoxGeometry(0.42, 0.06, 0.3), M(0xe0b23a, 0.9), 0.05, 0.11, 0.18, sd);
+  const coil = group(-0.08, 0.08, -0.1, 0, sd); coil.rotation.x = 0.75;
+  class Helix extends THREE.Curve { getPoint(t, o = new THREE.Vector3()){ const a = t * Math.PI * 2 * 7; const r = 0.09 + t * 0.06; return o.set(Math.cos(a) * r, t * 0.75, Math.sin(a) * r); } }
+  mesh(new THREE.TubeGeometry(new Helix(), 300, 0.011, 6, false), mChrome, 0, 0, 0, coil);
+  mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.12, 10), mChrome, 0, 0.0, 0, coil);
+  const iron = group(0, 0.08, 0, 0, coil);
+  mesh(new THREE.ConeGeometry(0.018, 0.14, 10), mChrome, 0, 0.07, 0, iron).rotation.x = Math.PI;
+  mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 12), mChrome, 0, 0.39, 0, iron);
+  mesh(new THREE.CylinderGeometry(0.055, 0.045, 0.1, 14), M(0xf08a4b, 0.5), 0, 0.68, 0, iron);
+  mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.55, 14), mRubber, 0, 0.98, 0, iron);
+  mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.14, 10), mRubber, 0, 1.31, 0, iron);
+  scene.updateMatrixWorld(true);
+  const tail = iron.localToWorld(new THREE.Vector3(0, 1.38, 0));
+  ironTip.copy(iron.localToWorld(new THREE.Vector3(0, 0.02, 0)));
+  const start = st.localToWorld(new THREE.Vector3(0.45, 0.15, -0.42));
+  const cable = new THREE.CatmullRomCurve3([start, new THREE.Vector3(start.x + 0.3, 0.04, start.z - 0.5), new THREE.Vector3(-2.6, 0.04, -1.9), new THREE.Vector3(tail.x - 0.1, 0.5, tail.z + 0.1), tail]);
+  mesh(new THREE.TubeGeometry(cable, 80, 0.025, 8, false), mRubber);
+
+  // gulungan timah solder
+  const sp = group(-1.75, 0, -0.55, 0);
+  mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 24), mRubber, 0, 0.025, 0, sp);
+  mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.18, 24), M(0xc8ccd1, 0.25, 0.9), 0, 0.14, 0, sp);
+  mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 24), mRubber, 0, 0.255, 0, sp);
+}
+
+/* ================= PCB KECIL ================= */
+{
+  const pcb = group(-1.75, 0.035, 0.35, 0.35);
+  mesh(new THREE.BoxGeometry(1.05, 0.035, 0.7), M(0x1f6b45, 0.5), 0, 0, 0, pcb);
+  mesh(new THREE.BoxGeometry(0.34, 0.06, 0.34), mRubber, -0.2, 0.04, 0, pcb);
+  mesh(new THREE.BoxGeometry(0.16, 0.05, 0.1), mRubber, 0.25, 0.035, -0.18, pcb);
+  for (let i = 0; i < 8; i++) mesh(new THREE.BoxGeometry(0.025, 0.12, 0.025), M(0xd8b24a, 0.3, 0.9), -0.4 + i * 0.07, 0.07, 0.29, pcb);
+  mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 14), M(0x2c4fa0, 0.4), 0.3, 0.08, 0.12, pcb);
+}
+
+/* ================= TOMBOL MENU DI MEJA ================= */
+mesh(new THREE.BoxGeometry(6.6, 0.15, 1.45), mGraphite, 0, 0.075, 1.25);
+const KEY_TOP = 0.47, KEY_Y = 0.31;
+const keys = [];
+function drawLabel(cv, txt){
+  const g = cv.getContext('2d');
+  g.fillStyle = '#f2f2ef'; g.fillRect(0, 0, 512, 360);
+  g.fillStyle = '#2a2c30'; g.font = '500 112px "Crimson Pro", Georgia, serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 180);
+}
+SECTIONS.forEach((s, i) => {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 360; drawLabel(cv, s.label);
+  const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4; tex.encoding = THREE.sRGBEncoding;
+  const side = M(0xc9cbce, 0.5);
+  const top = new THREE.MeshStandardMaterial({map:tex, roughness:0.5, emissive:0x000000});
+  const k = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.32, 0.98), [side, side, top, side, side, side]);
+  k.position.set(-2.4 + i*1.6, KEY_Y, 1.25); k.castShadow = k.receiveShadow = true;
+  k.userData = {s, cv, tex, down:0, glow:0};
+  scene.add(k); keys.push(k);
+});
+document.fonts && document.fonts.ready.then(() => keys.forEach(k => { drawLabel(k.userData.cv, k.userData.s.label); k.userData.tex.needsUpdate = true; }));
+
+/* ================= ROBOTIC ARM (abu-abu metalik) ================= */
+const L1 = 2.4, L2 = 2.3, L3 = 0.62, SH = 0.75;
+const base = new THREE.Group(); base.position.set(0, 0, -1.2); scene.add(base);
+mesh(new THREE.CylinderGeometry(0.8, 0.9, 0.2, 40), mGraphite, 0, 0.1, 0, base);
+const turret = new THREE.Group(); turret.position.y = 0.2; base.add(turret);
+mesh(new THREE.CylinderGeometry(0.5, 0.6, 0.5, 32), mMetal, 0, 0.25, 0, turret);
+const led = mesh(new THREE.SphereGeometry(0.08, 16, 12), new THREE.MeshBasicMaterial({color:0xf08a4b, toneMapped:false}), 0, 0.3, 0.55, turret);
+const shoulder = new THREE.Group(); shoulder.position.y = SH - 0.2; turret.add(shoulder);
+mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.78, 28), mGraphite, 0, 0, 0, shoulder).rotation.z = Math.PI/2;
+mesh(new THREE.CylinderGeometry(0.19, 0.22, L1, 24), mMetal, 0, L1/2, 0, shoulder);
+const elbow = new THREE.Group(); elbow.position.y = L1; shoulder.add(elbow);
+mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.6, 24), mGraphite, 0, 0, 0, elbow).rotation.z = Math.PI/2;
+mesh(new THREE.CylinderGeometry(0.13, 0.17, L2, 24), mMetal, 0, L2/2, 0, elbow);
+const wrist = new THREE.Group(); wrist.position.y = L2; elbow.add(wrist);
+mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.45, 20), mGraphite, 0, 0, 0, wrist).rotation.z = Math.PI/2;
+const hand = new THREE.Group(); wrist.add(hand);
+mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.22, 20), mChrome, 0, 0.14, 0, hand);
+mesh(new THREE.BoxGeometry(0.52, 0.08, 0.22), mGraphite, 0, 0.28, 0, hand);
+const fingerL = mesh(new THREE.BoxGeometry(0.07, 0.32, 0.17), mChrome, -0.15, 0.46, 0, hand);
+const fingerR = mesh(new THREE.BoxGeometry(0.07, 0.32, 0.17), mChrome, 0.15, 0.46, 0, hand);
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function solveIK(t, pitch, twist, grip){
+  let dx = t.x - base.position.x, dz = t.z - base.position.z;
+  let r = Math.hypot(dx, dz);
+  if (r < 0.75) { const s = 0.75 / (r || 1); dx *= s; dz *= s; r = 0.75; }
+  turret.rotation.y = Math.atan2(dx, dz);
+  const v = t.y + L3 - SH;
+  const D = clamp(Math.hypot(r, v), Math.abs(L1 - L2) + 0.05, L1 + L2 - 0.02);
+  const g = Math.atan2(r, v);
+  const a = Math.acos(clamp((L1*L1 + D*D - L2*L2) / (2*L1*D), -1, 1));
+  const b = Math.acos(clamp((L1*L1 + L2*L2 - D*D) / (2*L1*L2), -1, 1));
+  const a1 = g - a, a2 = Math.PI - b;
+  shoulder.rotation.x = a1; elbow.rotation.x = a2;
+  wrist.rotation.x = Math.PI - a1 - a2 + pitch;
+  hand.rotation.y = twist;
+  const o = 0.07 + grip * 0.14; fingerL.position.x = -o; fingerR.position.x = o;
+}
+
+/* ================= KURSOR, Zzz, ASAP SOLDER ================= */
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.21, 40), new THREE.MeshBasicMaterial({color:0xf08a4b, transparent:true, opacity:0.9, toneMapped:false}));
+ring.rotation.x = -Math.PI/2; scene.add(ring);
+const zcv = document.createElement('canvas'); zcv.width = zcv.height = 128;
+{ const g = zcv.getContext('2d'); g.fillStyle = '#fff'; g.font = '600 96px "Crimson Pro", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('z', 64, 64); }
+const zTex = new THREE.CanvasTexture(zcv);
+const zs = [0, 1, 2].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:zTex, transparent:true, opacity:0, color:0xcfd8ff, fog:false})); scene.add(s); return s; });
+const smoke = [0, 1, 2, 3, 4].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:dot, transparent:true, opacity:0, color:0xd9dde2, depthWrite:false})); scene.add(s); return s; });
+
+/* ================= INPUT ================= */
+const ndc = new THREE.Vector2(), ray = new THREE.Raycaster();
+const desk = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const aim = new THREE.Vector3(0, 0.75, 0.8), hit = new THREE.Vector3(0, 0, 0.8);
+let hoverKey = null, lastMove = performance.now();
+function updateAim(e){
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const h = ray.intersectObjects(keys)[0];
+  hoverKey = h ? h.object : null;
+  if (hoverKey) { aim.set(hoverKey.position.x, KEY_TOP + 0.55, hoverKey.position.z); hit.set(hoverKey.position.x, KEY_TOP + 0.01, hoverKey.position.z); }
+  else if (ray.ray.intersectPlane(desk, hit)) { hit.x = clamp(hit.x, -3.3, 3.3); hit.z = clamp(hit.z, -0.5, 2.0); aim.set(hit.x, 0.75, hit.z); }
+  stage.style.cursor = hoverKey ? 'pointer' : 'none';
+}
+stage.addEventListener('pointermove', e => {
+  if (current) return;
+  updateAim(e); lastMove = performance.now();
+  if (state === 'idle' || state === 'sleep') setState('wake');
+});
+stage.addEventListener('pointerdown', e => {
+  if (current) return;
+  updateAim(e); lastMove = performance.now();
+  if (hoverKey) pressKey(hoverKey);
+  else if (state === 'idle' || state === 'sleep') setState('wake');
+});
+
+/* ================= STATE MACHINE LENGAN ================= */
+let state = 'follow', stateT = 0, idleTotal = 0, idleAnim = null, pressTarget = null, pressFired = false;
+const statusEl = document.getElementById('status'), ledEl = document.getElementById('led');
+const IDLE = [
+  {name:'celingukan', dur:5, f:t => ({p:new THREE.Vector3(Math.sin(t*0.9)*2.0*AMP, 1.7 + 0.2*Math.sin(t*2), 0.9), pitch:Math.sin(t*1.7)*0.4*AMP, twist:Math.sin(t*3)*0.9*AMP, grip:0.4})},
+  {name:'ngetuk meja', dur:4, f:t => ({p:new THREE.Vector3(1.0, 0.1 + 0.5*Math.abs(Math.sin(t*5))*AMP, 0.5), pitch:0, twist:0, grip:0.1})},
+  {name:'melambai', dur:4.5, f:t => ({p:new THREE.Vector3(1.6, 2.5, 0.5), pitch:Math.sin(t*8)*0.6*AMP, twist:0.3, grip:0.5 + 0.5*Math.sin(t*8)})},
+  {name:'ngulet', dur:5, f:t => ({p:new THREE.Vector3(Math.sin(t*0.6)*0.6, 2.9 - Math.max(0, Math.sin(t*1.2))*0.4, 0.4), pitch:Math.sin(t*1.2)*0.5*AMP, twist:t*0.6*AMP, grip:1})},
+  {name:'ngecek solderan', dur:4.5, f:t => ({p:new THREE.Vector3(-1.75 + Math.sin(t*1.5)*0.25*AMP, 0.55 + Math.sin(t*3)*0.08, 0.35), pitch:0.25, twist:Math.sin(t*2)*0.5*AMP, grip:0.2})}
+];
+function setState(s, extra){
+  state = s; stateT = 0;
+  if (s === 'idle') { const opts = IDLE.filter(a => a !== idleAnim); idleAnim = opts[Math.floor(Math.random()*opts.length)]; }
+  if (s === 'follow' || s === 'wake') idleTotal = 0;
+  statusEl.textContent = s === 'follow' ? 'mengikuti kursor'
+    : s === 'press' ? `menekan "${extra}"`
+    : s === 'bye' ? 'dadah!'
+    : s === 'idle' ? `idle: ${idleAnim.name}`
+    : s === 'sleep' ? 'tidur… gerakkan kursor'
+    : 'kaget!';
+}
+
+/* ================= HALAMAN & KAMERA ================= */
+const ui = document.getElementById('ui'), page = document.getElementById('page');
+const tabs = document.getElementById('tabs'), keysNav = document.getElementById('keysNav');
+const btns = SECTIONS.map(s => `<button data-id="${s.id}">${s.label}</button>`).join('');
+tabs.innerHTML = btns; keysNav.innerHTML = btns;
+let current = null, camTarget = 0, camT = 0;
+const ledColor = new THREE.Color(0xf08a4b);
+
+function pressById(id){ const k = keys.find(k => k.userData.s.id === id); if (k) pressKey(k); }
+keysNav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pressById(b.dataset.id); });
+tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.id !== current) { render(b.dataset.id); ui.scrollTop = 0; pressTarget = keys.find(k => k.userData.s.id === b.dataset.id); pressFired = true; setState('press', pressTarget.userData.s.label); } });
+document.getElementById('back').addEventListener('click', goBack);
+addEventListener('keydown', e => { if (e.key === 'Escape' && current) goBack(); });
+
+function pressKey(k){
+  if (state === 'press') return;
+  pressTarget = k; pressFired = false; setState('press', k.userData.s.label);
+}
+function render(id){
+  const s = SECTIONS.find(x => x.id === id);
+  current = id; ledColor.setHex(s.led);
+  page.innerHTML = VIEWS[id]();
+  [...tabs.children].forEach(b => b.dataset.id === id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+  const f = document.getElementById('form');
+  if (f) f.addEventListener('submit', e => { e.preventDefault(); document.getElementById('out').textContent = 'prototipe: pesan belum terkirim ke mana-mana. nanti form ini disambungkan ke layanan email gratis.'; });
+}
+function openSection(id){
+  render(id); ui.scrollTop = 0;
+  ui.classList.add('on'); ui.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('far');
+  camTarget = 1; hoverKey = null; stage.style.cursor = 'default';
+  setTimeout(() => document.getElementById('back').focus({preventScroll:true}), 900);
+}
+function goBack(){
+  ui.classList.remove('on'); ui.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('far');
+  current = null; camTarget = 0; lastMove = performance.now();
+  setState('wake');
+}
+
+// pose kamera: dekat (meja) dan jauh (meja jadi latar)
+let W = 1, H = 1;
+const narrow = () => W <= 760;
+const nearPos = new THREE.Vector3(), nearLook = new THREE.Vector3(0, 0.9, 0.4);
+const farPos = new THREE.Vector3(), farLook = new THREE.Vector3();
+function poses(){
+  const a = W / H, m = a < 1.2 ? 1 + (1.2 - a) * 0.9 : 1;
+  nearPos.set(0, 6.0 * m, 8.2 * m);
+  if (narrow()) { farPos.set(0, 8, 34); farLook.set(0, 4.5, 0); }
+  else { farPos.set(-11, 8, 30); farLook.set(-9, 1.2, 0); }
+}
+const ease = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+
+/* ================= LOOP ================= */
+const tip = new THREE.Vector3(0, 1.6, 0.6), goal = new THREE.Vector3(), tmp = new THREE.Vector3();
+let pitch = 0, twist = 0, grip = 0.4, ledLevel = 1, prev = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+  const sec = now / 1000;
+  stateT += dt;
+  let k = 6, tPitch = 0, tTwist = 0, tGrip = hoverKey ? 0.1 : 0.45, tLed = 1;
+  const still = (now - lastMove) / 1000;
+
+  if (state === 'follow') {
+    goal.copy(aim); goal.y += Math.sin(now / 600) * 0.03;
+    if (still > 3) setState('idle');
+  } else if (state === 'press') {
+    const kp = pressTarget.position, t = stateT;
+    k = 10; tGrip = 0.05;
+    if (t < 0.4) goal.set(kp.x, KEY_TOP + 0.55, kp.z);
+    else if (t < 0.58) { goal.set(kp.x, KEY_TOP - 0.06, kp.z); k = 28; }
+    else { goal.set(kp.x, KEY_TOP + 0.7, kp.z); k = 12; }
+    if (t > 0.5 && !pressFired) { pressFired = true; openSection(pressTarget.userData.s.id); }
+    if (t > 0.85) { if (current && !document.body.dataset.waved) { document.body.dataset.waved = 1; setState('bye'); } else { lastMove = now - (current ? 3000 : 0); setState('follow'); } }
+  } else if (state === 'bye') {
+    const a = IDLE[2].f(stateT); goal.copy(a.p); tPitch = a.pitch; tTwist = a.twist; tGrip = a.grip; k = 5;
+    if (stateT > 2.4) { lastMove = now - 3000; setState('follow'); }
+  } else if (state === 'idle') {
+    idleTotal += dt;
+    const a = idleAnim.f(stateT);
+    goal.copy(a.p); tPitch = a.pitch; tTwist = a.twist; tGrip = a.grip; k = 3;
+    if (idleTotal > (current ? 40 : 20)) setState('sleep');
+    else if (stateT > idleAnim.dur) { const keep = idleTotal; setState('idle'); idleTotal = keep; }
+  } else if (state === 'sleep') {
+    k = 1.2; goal.set(0.9, 0.25, -0.2); tPitch = 0.55; tTwist = 0.2; tGrip = 0;
+    tLed = 0.25 + 0.2 * Math.sin(now / 900);
+  } else if (state === 'wake') {
+    k = 9; const s = 1 - stateT / 0.6;
+    goal.set(aim.x * 0.5, 2.0, aim.z * 0.5);
+    tTwist = Math.sin(stateT * 40) * 0.35 * s * AMP; tGrip = 1;
+    if (stateT > 0.6) setState('follow');
+  }
+  if (!current) delete document.body.dataset.waved;
+
+  const f = 1 - Math.exp(-k * dt);
+  tip.lerp(goal, f);
+  pitch += (tPitch - pitch) * f; twist += (tTwist - twist) * f; grip += (tGrip - grip) * Math.min(1, f * 2);
+  ledLevel += (tLed - ledLevel) * 0.08;
+  solveIK(tip, pitch, twist, grip);
+  led.material.color.copy(ledColor).multiplyScalar(0.3 + 0.9 * ledLevel);
+  ledEl.style.background = '#' + ledColor.getHexString();
+
+  keys.forEach(kk => {
+    const u = kk.userData;
+    const isDown = state === 'press' && kk === pressTarget && stateT > 0.42 && stateT < 0.7;
+    u.down += ((isDown ? 1 : 0) - u.down) * (isDown ? 0.5 : 0.15);
+    kk.position.y = KEY_Y - u.down * 0.12;
+    const g = (kk === hoverKey ? 0.22 : 0) + u.down * 0.4 + (current === u.s.id ? 0.1 : 0);
+    u.glow += (g - u.glow) * 0.2;
+    kk.material[2].emissive.setRGB(u.glow, u.glow * 0.55, u.glow * 0.3);
+  });
+
+  ring.visible = !current;
+  ring.position.set(hit.x, (hoverKey ? KEY_TOP + 0.01 : 0.04), hit.z);
+  ring.material.opacity = state === 'sleep' ? 0.25 : (still > 3 ? 0.4 : 0.9);
+  ring.scale.setScalar(1 + Math.sin(now / 250) * 0.08);
+
+  hand.getWorldPosition(tmp);
+  zs.forEach((s, i) => {
+    const ph = (sec * 0.45 + i / 3) % 1;
+    s.position.set(tmp.x + 0.3 + ph * 0.5, tmp.y + 0.4 + ph * 1.3, tmp.z);
+    s.scale.setScalar(0.25 + ph * 0.35);
+    s.material.opacity += ((state === 'sleep' ? Math.sin(ph * Math.PI) : 0) - s.material.opacity) * 0.1;
+  });
+  smoke.forEach((s, i) => {
+    const ph = (sec * 0.22 + i / smoke.length) % 1;
+    s.position.set(ironTip.x + Math.sin(ph * 6 + i) * 0.08, ironTip.y + 0.1 + ph * 1.1, ironTip.z + Math.cos(ph * 5 + i) * 0.05);
+    s.scale.setScalar(0.12 + ph * 0.45);
+    s.material.opacity = Math.sin(ph * Math.PI) * 0.16;
+  });
+
+  // bintang berkelip & berputar pelan
+  starGroup.rotation.y = sec * 0.004;
+  starsB.material.opacity = 0.75 + Math.sin(sec * 1.7) * 0.15;
+  starsC.material.opacity = 0.65 + Math.sin(sec * 1.1 + 1) * 0.25;
+
+  // kamera terbang menjauh / mendekat
+  const dir = camTarget > camT ? 1 : -1;
+  if (camT !== camTarget) camT = clamp(camT + dir * dt / (reduce ? 0.3 : 1.5), 0, 1);
+  const e = ease(camT);
+  camPos.lerpVectors(nearPos, farPos, e);
+  camPos.y += Math.sin(e * Math.PI) * 2.2;
+  const scroll = current ? Math.min(ui.scrollTop, 2000) * 0.003 : 0;
+  camPos.z += scroll * e; camPos.y += scroll * 0.4 * e;
+  camPos.x += Math.sin(sec * 0.15) * 0.6 * e;
+  camLook.lerpVectors(nearLook, farLook, e);
+  camera.position.copy(camPos); camera.lookAt(camLook);
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+/* ================= UKURAN ================= */
+const ro = new ResizeObserver(() => {
+  W = stage.clientWidth || 1; H = stage.clientHeight || 1;
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+  poses();
+});
+ro.observe(stage);
+poses();
+solveIK(tip, 0, 0, 0.4);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
