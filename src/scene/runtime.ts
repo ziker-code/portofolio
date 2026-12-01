@@ -15,7 +15,7 @@ export const runtime = {
   /** bertambah setiap kursor bergerak di atas meja */
   moves: 0,
   /** tombol yang sedang ditekan lengan dan detik sejak mulai menekan */
-  pressing: { id: null as string | null, t: 0 },
+  pressing: { id: null as string | null, t: 0, down: false },
   /** apakah lengan sedang tidur (untuk cincin & Zzz) */
   sleeping: false,
   /** detik sejak kursor terakhir bergerak */

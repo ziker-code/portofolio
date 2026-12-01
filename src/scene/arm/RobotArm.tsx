@@ -12,6 +12,8 @@ import { zTexture } from "../textures";
 import {
   createBrain,
   notifyMove,
+  isKeyDown,
+  KEY_TOP,
   requestPress,
   statusText,
   step,
@@ -138,7 +140,14 @@ export default function RobotArm({ reducedMotion }: { reducedMotion: boolean }) 
         const req = s.pressRequest;
         if (!req || req === prev.pressRequest) return;
         const key = KEYS.find((k) => k.id === req.id);
-        if (key) handle(requestPress(brain, key, true));
+        if (!key) return;
+        // jarak ujung lengan ke titik di atas tombol: dekat = langsung tekan
+        const d = Math.hypot(
+          smooth.tip.x - key.x,
+          smooth.tip.y - KEY_TOP - 0.35,
+          smooth.tip.z - key.z,
+        );
+        handle(requestPress(brain, key, true, d));
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [brain],
@@ -187,6 +196,7 @@ export default function RobotArm({ reducedMotion }: { reducedMotion: boolean }) 
     // berbagi info ke tombol & kursor
     runtime.pressing.id = brain.state === "press" ? (brain.press?.id ?? null) : null;
     runtime.pressing.t = brain.t;
+    runtime.pressing.down = brain.state === "press" && isKeyDown(brain.t, brain.pressTiming);
     runtime.sleeping = brain.state === "sleep";
     runtime.still = brain.still;
 

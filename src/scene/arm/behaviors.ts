@@ -14,8 +14,19 @@ export const KEY_TOP = 0.47;
 export const IDLE_AFTER = 3;
 export const SLEEP_AFTER = 20;
 export const SLEEP_AFTER_PAGE = 40;
-/** fase tekan tombol (detik) */
-export const PRESS = { approach: 0.4, down: 0.58, fire: 0.5, end: 0.85 } as const;
+/**
+ * Fase tekan tombol (detik). Lama mendekat bergantung jarak ujung lengan ke tombol:
+ * kalau lengan sudah melayang di atas tombol (hover), ia langsung menekan.
+ */
+export type PressTiming = { approach: number; down: number; fire: number; end: number };
+export function pressTiming(distance: number): PressTiming {
+  const approach = Math.min(0.4, Math.max(0.05, distance * 0.12));
+  return { approach, down: approach + 0.16, fire: approach + 0.08, end: approach + 0.42 };
+}
+/** tombol dianggap amblas selama fase ini */
+export function isKeyDown(t: number, p: PressTiming) {
+  return t > p.approach * 0.8 && t < p.down + 0.08;
+}
 
 export type Pose = {
   goal: Vec3;
@@ -110,6 +121,7 @@ export type Brain = {
   still: number;
   idle: number;
   press: KeyTarget | null;
+  pressTiming: PressTiming;
   pressFired: boolean;
   waved: boolean;
   rand: () => number;
@@ -122,6 +134,7 @@ export function createBrain(rand: () => number = Math.random): Brain {
     still: 0,
     idle: -1,
     press: null,
+    pressTiming: pressTiming(1),
     pressFired: false,
     waved: false,
     rand,
@@ -152,10 +165,11 @@ export function notifyMove(b: Brain): ArmEvent[] {
  * Minta lengan menekan tombol. `fire: false` berarti tombol hanya ditekan sebagai
  * animasi (mis. pindah tab saat halaman sudah terbuka). Diabaikan bila sedang menekan.
  */
-export function requestPress(b: Brain, key: KeyTarget, fire = true): ArmEvent[] {
+export function requestPress(b: Brain, key: KeyTarget, fire = true, distance = 3): ArmEvent[] {
   const events: ArmEvent[] = [];
   if (b.state === "press") return events;
   b.press = key;
+  b.pressTiming = pressTiming(distance);
   b.pressFired = !fire;
   b.still = 0;
   enter(b, "press", events);
@@ -203,21 +217,22 @@ export function step(b: Brain, inp: Input, dt: number): { pose: Pose; events: Ar
     }
     case "press": {
       const key = b.press!;
-      pose.k = 10;
+      const P = b.pressTiming;
+      pose.k = 14;
       pose.grip = 0.05;
-      if (b.t < PRESS.approach) pose.goal = { x: key.x, y: KEY_TOP + 0.55, z: key.z };
-      else if (b.t < PRESS.down) {
+      if (b.t < P.approach) pose.goal = { x: key.x, y: KEY_TOP + 0.35, z: key.z };
+      else if (b.t < P.down) {
         pose.goal = { x: key.x, y: KEY_TOP - 0.06, z: key.z };
         pose.k = 28;
       } else {
         pose.goal = { x: key.x, y: KEY_TOP + 0.7, z: key.z };
         pose.k = 12;
       }
-      if (b.t > PRESS.fire && !b.pressFired) {
+      if (b.t > P.fire && !b.pressFired) {
         b.pressFired = true;
         events.push({ type: "pressed", id: key.id });
       }
-      if (b.t > PRESS.end) {
+      if (b.t > P.end) {
         if (inp.pageOpen && !b.waved) {
           b.waved = true;
           enter(b, "bye", events);

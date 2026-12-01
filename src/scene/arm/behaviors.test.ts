@@ -83,6 +83,20 @@ describe("state machine lengan", () => {
     expect(b.state).toBe("follow");
   });
 
+  it("lengan yang sudah di atas tombol langsung menekan (< 0,2 s)", () => {
+    const b = createBrain();
+    requestPress(b, KEY, true, 0.05);
+    const events = run(b, 0.2);
+    expect(events.some((e) => e.type === "pressed")).toBe(true);
+  });
+
+  it("lengan yang jauh tetap sempat mendekat dulu", () => {
+    const b = createBrain();
+    requestPress(b, KEY, true, 4);
+    expect(run(b, 0.3).some((e) => e.type === "pressed")).toBe(false);
+    expect(run(b, 0.3).some((e) => e.type === "pressed")).toBe(true);
+  });
+
   it("tekan saat sedang menekan diabaikan", () => {
     const b = createBrain();
     requestPress(b, KEY);

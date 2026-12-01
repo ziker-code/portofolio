@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { SECTIONS, type SectionId } from "~/content/site";
 import { useWorld } from "~/store/useWorld";
-import { KEY_TOP, PRESS } from "./arm/behaviors";
+import { KEY_TOP } from "./arm/behaviors";
 import { MAT } from "./materials";
 import { runtime } from "./runtime";
 import { drawKeyLabel } from "./textures";
@@ -65,7 +65,7 @@ function Key({ id, label, x }: { id: SectionId; label: string; x: number }) {
   useFrame((_, delta) => {
     const a = anim.current;
     const p = runtime.pressing;
-    const isDown = p.id === id && p.t > PRESS.approach + 0.02 && p.t < 0.7;
+    const isDown = p.id === id && p.down;
     a.down += ((isDown ? 1 : 0) - a.down) * Math.min(1, (isDown ? 30 : 9) * delta);
     group.current.position.y = KEY_Y - a.down * 0.12;
     const active = useWorld.getState().active === id;
@@ -95,7 +95,8 @@ function Key({ id, label, x }: { id: SectionId; label: string; x: number }) {
       onPointerOver={over}
       onPointerMove={over}
       onPointerOut={out}
-      onClick={(e) => {
+      // pointerdown, bukan click: lengan bereaksi saat tombol mouse ditekan, bukan dilepas
+      onPointerDown={(e) => {
         e.stopPropagation();
         if (!useWorld.getState().pageOpen) useWorld.getState().pressKey(id);
       }}

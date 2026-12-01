@@ -2,6 +2,7 @@ import { RoundedBox } from "@react-three/drei";
 import { useMemo } from "react";
 import * as THREE from "three";
 import { MAT } from "./materials";
+import { LedDisplay } from "./props/LedDisplay";
 import { SolderStation } from "./props/SolderStation";
 import { LooseScrewdrivers, Organizer, Pcb, ScatteredHardware } from "./props/Tools";
 import { cuttingPadTexture } from "./textures";
@@ -33,33 +34,37 @@ export default function Desk() {
     [4.45, 2.8],
   ];
   return (
-    <Shadowed>
-      <RoundedBox
-        args={[9.4, 0.2, 5.6]}
-        radius={0.04}
-        smoothness={4}
-        position={[0, -0.1, 0.3]}
-        material={MAT.desk}
-      />
-      {legs.map(([x, z]) => (
+    <>
+      {/* di luar Shadowed: genangan cahaya di meja tidak boleh membuat bayangan */}
+      <LedDisplay />
+      <Shadowed>
         <RoundedBox
-          key={`${x}${z}`}
-          args={[0.16, 3.8, 0.16]}
-          radius={0.03}
-          smoothness={3}
-          position={[x, -2.1, z]}
-          material={MAT.deskLeg}
+          args={[9.4, 0.2, 5.6]}
+          radius={0.04}
+          smoothness={4}
+          position={[0, -0.1, 0.3]}
+          material={MAT.desk}
         />
-      ))}
-      <mesh material={MAT.deskLeg} position={[0, -0.32, -2.2]}>
-        <boxGeometry args={[8.9, 0.12, 0.1]} />
-      </mesh>
-      <CuttingPad />
-      <SolderStation />
-      <Pcb />
-      <Organizer />
-      <LooseScrewdrivers />
-      <ScatteredHardware />
-    </Shadowed>
+        {legs.map(([x, z]) => (
+          <RoundedBox
+            key={`${x}${z}`}
+            args={[0.16, 3.8, 0.16]}
+            radius={0.03}
+            smoothness={3}
+            position={[x, -2.1, z]}
+            material={MAT.deskLeg}
+          />
+        ))}
+        <mesh material={MAT.deskLeg} position={[0, -0.32, -2.2]}>
+          <boxGeometry args={[8.9, 0.12, 0.1]} />
+        </mesh>
+        <CuttingPad />
+        <SolderStation />
+        <Pcb />
+        <Organizer />
+        <LooseScrewdrivers />
+        <ScatteredHardware />
+      </Shadowed>
+    </>
   );
 }

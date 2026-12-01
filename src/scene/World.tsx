@@ -9,7 +9,7 @@ import {
   Vignette,
 } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useWorld } from "~/store/useWorld";
 import RobotArm from "./arm/RobotArm";
 import CameraRig from "./CameraRig";
@@ -19,6 +19,12 @@ import MenuKeys from "./MenuKeys";
 import Space from "./Space";
 
 type Quality = "high" | "low";
+
+// Prop Canvas dibuat sekali di luar komponen. Array/objek baru di setiap render membuat
+// R3F mengatur ulang ukuran canvas, dan itu menghapus buffer gambar (kedip hitam).
+const DPR = { high: [1, 2], low: [1, 1.5] } as const satisfies Record<string, [number, number]>;
+const GL = { antialias: false, powerPreference: "high-performance", stencil: false } as const;
+const CAMERA = { fov: 38, near: 0.1, far: 400, position: [0, 6, 8.2] as [number, number, number] };
 
 const prefersLow = () =>
   matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency ?? 8) <= 4;
@@ -41,7 +47,8 @@ function Effects({ quality }: { quality: Quality }) {
   return (
     <EffectComposer multisampling={0} enableNormalPass>
       <SSAO
-        samples={16}
+        resolutionScale={0.5}
+        samples={12}
         rings={4}
         radius={0.08}
         intensity={18}
@@ -61,6 +68,15 @@ export default function World() {
   // keputusan awal dibuat sekali; PerformanceMonitor bisa menurunkannya
   const [initial] = useState<Quality>(() => (prefersLow() ? "low" : "high"));
   const [quality, setQuality] = useState<Quality>(initial);
+  // turunkan kualitas paling banyak sekali; PerformanceMonitor memanggil onDecline
+  // berulang kali (tiap ±2,5 s) selama fps rendah, dan tiap render ulang tidak boleh
+  // menyentuh canvas lagi
+  const degraded = useRef(initial === "low");
+  const degrade = () => {
+    if (degraded.current) return;
+    degraded.current = true;
+    setQuality("low");
+  };
   const [reducedMotion] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const setSceneReady = useWorld((s) => s.setSceneReady);
   useEffect(() => () => setSceneReady(false), [setSceneReady]);
@@ -71,18 +87,14 @@ export default function World() {
       aria-hidden
       shadows
       flat
-      dpr={quality === "high" ? [1, 2] : [1, 1.5]}
-      gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
-      camera={{ fov: 38, near: 0.1, far: 400, position: [0, 6, 8.2] }}
+      dpr={DPR[quality]}
+      gl={GL}
+      camera={CAMERA}
       onCreated={() => setSceneReady(true)}
     >
-      <PerformanceMonitor
-        onDecline={() => setQuality("low")}
-        flipflops={3}
-        onFallback={() => setQuality("low")}
-      />
+      <PerformanceMonitor onDecline={degrade} flipflops={3} onFallback={degrade} />
       {/* PCSS mengganti shader bayangan global, jadi hanya diputuskan sekali di awal */}
-      {initial === "high" && <SoftShadows size={18} samples={12} focus={0.6} />}
+      {initial === "high" && <SoftShadows size={16} samples={10} focus={0.6} />}
       <CameraRig />
       <Space quality={quality} />
       <Desk />
