@@ -37,7 +37,11 @@ export const site = {
 
   /** email publik di halaman kontak */
   email: "zikrabaer@gmail.com",
-  socials: [{ label: "github", href: "https://github.com/ziker-code" }] as Link[],
+  socials: [
+    { label: "github", href: "https://github.com/ziker-code" },
+    { label: "linkedin", href: "https://www.linkedin.com/in/mazzikra/" },
+    { label: "instagram", href: "https://www.instagram.com/zikrabc/" },
+  ] as Link[],
 
   /**
    * Alamat situs yang tayang, tanpa garis miring di akhir (ganti bila memakai domain
