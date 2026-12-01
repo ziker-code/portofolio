@@ -4,12 +4,52 @@
   inset: 0;
   touch-action: none;
   cursor: none;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.stage.ready {
+  opacity: 1;
 }
 
 .stage-fallback {
   position: fixed;
   inset: 0;
   background: radial-gradient(120% 90% at 50% 70%, #1a1b1f, var(--void) 70%);
+}
+
+/* tanpa WebGL: gambar meja dari scene asli, berganti dekat ↔ jauh mengikuti halaman */
+.stage-static {
+  position: fixed;
+  inset: 0;
+}
+.stage-static img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.8s;
+}
+.stage-static .far-img {
+  opacity: 0;
+  object-position: 80% 60%;
+}
+.stage-static.far .far-img {
+  opacity: 1;
+}
+.stage-static.far .near-img {
+  opacity: 0;
+}
+
+.notice {
+  margin: 0;
+  max-width: 320px;
+  font: var(--fs-meta) var(--mono);
+  color: var(--soft);
+  background: rgba(20, 21, 24, 0.7);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 12px;
 }
 
 .top {
@@ -135,4 +175,41 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* layar pemuatan scene 3D */
+.loader {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  z-index: 3;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.loader.done {
+  opacity: 0;
+}
+.loader-text {
+  font: var(--fs-meta) var(--mono);
+  color: var(--dim);
+}
+.loader-bar {
+  width: 160px;
+  height: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.loader-bar i {
+  display: block;
+  height: 100%;
+  background: var(--acc);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+.far .loader {
+  display: none;
 }

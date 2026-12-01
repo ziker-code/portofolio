@@ -24,6 +24,10 @@ export const runtime = {
   pageScroll: 0,
   /** kemajuan kamera 0 (dekat) .. 1 (jauh) */
   camT: 0,
+  /** jumlah frame yang sudah dirender (untuk uji frame rate) */
+  frames: 0,
+  /** "always" normal, "demand" saat hemat (lihat FrameBudget) */
+  frameMode: "always" as "always" | "demand",
 };
 
 /** Batas area kursor di meja (PRD § Robotic arm). */

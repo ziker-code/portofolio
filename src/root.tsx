@@ -3,8 +3,20 @@ import "@fontsource-variable/jetbrains-mono";
 import "./styles/tokens.css";
 import "./styles/global.css";
 
+import crimsonLatin from "@fontsource-variable/crimson-pro/files/crimson-pro-latin-wght-normal.woff2?url";
+import monoLatin from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import type { ReactNode } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+
+// font latin di-preload agar teks tidak berganti font setelah tampil
+export const links = () =>
+  [crimsonLatin, monoLatin].map((href) => ({
+    rel: "preload",
+    href,
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous" as const,
+  }));
 
 export function Layout({ children }: { children: ReactNode }) {
   return (

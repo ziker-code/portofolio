@@ -17,12 +17,18 @@ type WorldState = {
   sceneReady: boolean;
   /** true bila halaman konten terbuka (URL selain "/") */
   pageOpen: boolean;
+  /** pesan kecil bila 3D tidak jalan penuh (tanpa WebGL / model gagal dimuat) */
+  notice: string | null;
+  /** progres pemuatan scene 0..100 (100 = tampil) */
+  loadProgress: number;
 
   setStatus: (s: string) => void;
   setActive: (id: SectionId | null) => void;
   pressKey: (id: SectionId, fire?: boolean) => void;
   setSceneReady: (v: boolean) => void;
   setPageOpen: (v: boolean) => void;
+  setNotice: (v: string | null) => void;
+  setLoadProgress: (v: number) => void;
   setOnPressed: (fn: ((id: SectionId) => void) | null) => void;
 };
 
@@ -33,6 +39,8 @@ export const useWorld = create<WorldState>((set) => ({
   onPressed: null,
   sceneReady: false,
   pageOpen: false,
+  notice: null,
+  loadProgress: 0,
 
   setStatus: (status) => set({ status }),
   setActive: (active) => set({ active }),
@@ -40,5 +48,7 @@ export const useWorld = create<WorldState>((set) => ({
     set((s) => ({ pressRequest: { id, fire, n: (s.pressRequest?.n ?? 0) + 1 } })),
   setSceneReady: (sceneReady) => set({ sceneReady }),
   setPageOpen: (pageOpen) => set({ pageOpen }),
+  setNotice: (notice) => set({ notice }),
+  setLoadProgress: (loadProgress) => set({ loadProgress }),
   setOnPressed: (onPressed) => set({ onPressed }),
 }));

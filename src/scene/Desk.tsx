@@ -1,5 +1,5 @@
 import { RoundedBox } from "@react-three/drei";
-import { Suspense, useMemo } from "react";
+import { useMemo } from "react";
 import * as THREE from "three";
 import { MAT } from "./materials";
 import { LedDisplay } from "./props/LedDisplay";
@@ -29,15 +29,12 @@ function CuttingPad() {
 
 /** Meja putih beserta semua benda di atasnya (kecuali lengan dan tombol). */
 export default function Desk() {
-  const contents = <DeskContents />;
+  // bentuk primitif hanya bila model gagal dimuat; selama dimuat, World menunggu
   return (
-    <ModelBoundary name="desk-props.glb" fallback={contents}>
-      {/* selama model dimuat, tampilkan versi primitif */}
-      <Suspense fallback={contents}>
-        <PropsModelProvider>
-          <DeskContents />
-        </PropsModelProvider>
-      </Suspense>
+    <ModelBoundary name="desk-props.glb" fallback={<DeskContents />}>
+      <PropsModelProvider>
+        <DeskContents />
+      </PropsModelProvider>
     </ModelBoundary>
   );
 }

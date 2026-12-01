@@ -16,7 +16,7 @@ export default function Projects() {
           <article key={p.slug} className="card r" style={rise(i + 2)}>
             <Link to={`/proyek/${p.slug}`} className="card-link">
               <Media media={p.cover} priority={i < 2} />
-              <h3>{p.title}</h3>
+              <h2>{p.title}</h2>
             </Link>
             <p>{p.summary}</p>
             <div className="tags">

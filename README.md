@@ -44,6 +44,14 @@ npm test           # model.test.ts memastikan pivot sendi lengan tetap cocok den
 
 Selama model dimuat, atau bila gagal dimuat, scene memakai geometri primitif yang bentuknya sama.
 
+## Menguji performa di perangkat sungguhan
+
+Tambahkan `?fps` di URL situs (mis. `https://…/?fps`) untuk menampilkan penghitung fps di kiri bawah. Target PRD: 60 fps di laptop kelas menengah, ≥ 30 fps di HP kelas menengah.
+
+Kualitas grafis menyesuaikan sendiri: di perangkat sentuh atau CPU ≤ 4 core, ambient occlusion dan bayangan lembut dimatikan dan resolusi dibatasi. Bila fps tetap rendah, kualitas diturunkan sekali secara otomatis. Saat halaman terbuka dan lengan tidur, scene dirender 15 fps saja.
+
+Khusus `npm run dev`: `?nowebgl` mensimulasikan browser tanpa WebGL (gambar statis meja), dan `?capture` mengaktifkan penangkapan canvas untuk membuat ulang gambar di `public/media/`.
+
 ## Deploy (Cloudflare Workers, aset statis)
 
 Proyek Cloudflare `portofolio` terhubung ke repo ini dengan pengaturan:

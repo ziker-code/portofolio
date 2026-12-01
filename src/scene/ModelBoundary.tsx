@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from "react";
+import { useWorld } from "~/store/useWorld";
 
 /**
  * Bila model .glb gagal dimuat (jaringan, file rusak), tampilkan versi primitif
@@ -16,6 +17,7 @@ export class ModelBoundary extends Component<
 
   componentDidCatch(error: unknown) {
     console.warn(`model ${this.props.name} gagal dimuat, memakai bentuk primitif`, error);
+    useWorld.getState().setNotice("model 3D gagal dimuat · memakai versi sederhana");
   }
 
   render() {

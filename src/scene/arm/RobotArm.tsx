@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { SECTIONS } from "~/content/site";
 import { damp } from "~/lib/math";
@@ -180,10 +180,9 @@ export default function RobotArm({ reducedMotion }: { reducedMotion: boolean }) 
   const primitive = <PrimitiveArm rig={rig} ledMat={ledMat} />;
   return (
     <>
+      {/* bentuk primitif hanya bila model gagal dimuat; selama dimuat, World menunggu */}
       <ModelBoundary name="arm.glb" fallback={primitive}>
-        <Suspense fallback={primitive}>
-          <ModelArm rig={rig} ledMat={ledMat} />
-        </Suspense>
+        <ModelArm rig={rig} ledMat={ledMat} />
       </ModelBoundary>
 
       {[0, 1, 2].map((i) => (

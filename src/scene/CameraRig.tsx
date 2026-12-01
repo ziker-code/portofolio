@@ -19,6 +19,7 @@ export default function CameraRig({ reducedMotion }: { reducedMotion: boolean })
   const scroll = useRef(0);
 
   useFrame(({ camera, clock }, delta) => {
+    runtime.frames++;
     const target = useWorld.getState().pageOpen ? 1 : 0;
     // delta dibatasi agar tab yang baru aktif lagi tidak melompat
     t.current = advance(

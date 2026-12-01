@@ -225,13 +225,13 @@ body {
   transform: translateY(-4px);
   border-color: rgba(255, 255, 255, 0.2);
 }
-.card h3 {
+.page .card h2 {
   font-size: 24px;
   font-weight: 500;
   margin: 18px 0 8px;
   line-height: 1.2;
 }
-.card-link:hover h3 {
+.card-link:hover h2 {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;

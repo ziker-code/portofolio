@@ -9,10 +9,14 @@ import {
   Vignette,
 } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useWorld } from "~/store/useWorld";
 import RobotArm from "./arm/RobotArm";
 import CameraRig from "./CameraRig";
+import FpsMeter from "./FpsMeter";
+import FrameBudget from "./FrameBudget";
+import Precompile from "./Precompile";
+import ProgressReporter from "./ProgressReporter";
 import Cursor from "./Cursor";
 import Desk from "./Desk";
 import MenuKeys from "./MenuKeys";
@@ -27,7 +31,14 @@ type Quality = "high" | "low";
 // Prop Canvas dibuat sekali di luar komponen. Array/objek baru di setiap render membuat
 // R3F mengatur ulang ukuran canvas, dan itu menghapus buffer gambar (kedip hitam).
 const DPR = { high: [1, 2], low: [1, 1.5] } as const satisfies Record<string, [number, number]>;
-const GL = { antialias: false, powerPreference: "high-performance", stencil: false } as const;
+const GL = {
+  antialias: false,
+  powerPreference: "high-performance",
+  stencil: false,
+  // mode ?capture (hanya development): simpan buffer agar canvas bisa dijadikan gambar
+  // statis untuk fallback tanpa WebGL (lihat public/media/)
+  preserveDrawingBuffer: import.meta.env.DEV && location.search.includes("capture"),
+} as const;
 const CAMERA = { fov: 38, near: 0.1, far: 400, position: [0, 6, 8.2] as [number, number, number] };
 
 const prefersLow = () =>
@@ -82,21 +93,44 @@ export default function World() {
     setQuality("low");
   };
   const [reducedMotion] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [showFps] = useState(() => new URLSearchParams(location.search).has("fps"));
+  // canvas ditampilkan (fade) setelah shader selesai dikompilasi
+  const [ready, setReady] = useState(false);
   const setSceneReady = useWorld((s) => s.setSceneReady);
   useEffect(() => () => setSceneReady(false), [setSceneReady]);
 
   return (
-    <Canvas className="stage" aria-hidden shadows flat dpr={DPR[quality]} gl={GL} camera={CAMERA}>
+    <Canvas
+      className={ready ? "stage ready" : "stage"}
+      aria-hidden
+      shadows
+      flat
+      dpr={DPR[quality]}
+      gl={GL}
+      camera={CAMERA}
+    >
       <PerformanceMonitor onDecline={degrade} flipflops={3} onFallback={degrade} />
       {/* PCSS mengganti shader bayangan global, jadi hanya diputuskan sekali di awal */}
       {initial === "high" && <SoftShadows size={16} samples={10} focus={0.6} />}
-      <CameraRig reducedMotion={reducedMotion} />
-      <Space quality={quality} />
-      <Desk />
-      <MenuKeys />
-      <RobotArm reducedMotion={reducedMotion} />
-      <Cursor />
-      <Effects quality={quality} />
+      <ProgressReporter />
+      {showFps && <FpsMeter />}
+      {/* seluruh scene menunggu model selesai dimuat, lalu shader dikompilasi, baru tampil */}
+      <Suspense fallback={null}>
+        <FrameBudget />
+        <CameraRig reducedMotion={reducedMotion} />
+        <Space quality={quality} />
+        <Desk />
+        <MenuKeys />
+        <RobotArm reducedMotion={reducedMotion} />
+        <Cursor />
+        <Effects quality={quality} />
+        <Precompile
+          onReady={() => {
+            setReady(true);
+            useWorld.getState().setLoadProgress(100);
+          }}
+        />
+      </Suspense>
     </Canvas>
   );
 }
