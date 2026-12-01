@@ -1,4 +1,14 @@
+import "~/styles/desk.css";
+
+import { Suspense, lazy, useSyncExternalStore } from "react";
+import { site } from "~/content/site";
+import KeysNav from "~/ui/KeysNav";
+import TopBar from "~/ui/TopBar";
 import type { Route } from "./+types/desk";
+
+// three.js dan scene dimuat terpisah setelah halaman tampil, agar teks terbaca lebih dulu
+const World = lazy(() => import("~/scene/World"));
+const noopSubscribe = () => () => {};
 
 export function meta(_: Route.MetaArgs) {
   return [
@@ -11,22 +21,25 @@ export function meta(_: Route.MetaArgs) {
   ];
 }
 
-// Tahap 0: halaman kosong bertema gelap. Scene 3D masuk di Tahap 1.
 export default function Desk() {
+  // scene hanya dirender di browser (prerender HTML tidak punya WebGL)
+  const client = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+
   return (
-    <main
-      style={{
-        minHeight: "100dvh",
-        display: "grid",
-        placeItems: "center",
-        textAlign: "center",
-        padding: 24,
-      }}
-    >
-      <div>
-        <h1 style={{ fontSize: "var(--fs-title)", fontWeight: 500, margin: 0 }}>ziker</h1>
-        <p className="meta">meja kerja sedang dirakit · tahap 0</p>
-      </div>
-    </main>
+    <>
+      <div className="stage-fallback" aria-hidden />
+      {client && (
+        <Suspense fallback={null}>
+          <World />
+        </Suspense>
+      )}
+      <h1 className="sr-only">{site.name}: meja kerja robot, drone, dan aplikasi</h1>
+      <TopBar />
+      <KeysNav />
+    </>
   );
 }

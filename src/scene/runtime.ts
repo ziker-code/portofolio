@@ -1,0 +1,26 @@
+/**
+ * Data per-frame yang dibagi antarbagian scene (kursor, tombol, lengan).
+ * Sengaja objek biasa yang bisa diubah, bukan state React: berubah tiap frame
+ * dan tidak boleh memicu render ulang.
+ */
+export type V3 = { x: number; y: number; z: number };
+
+export const runtime = {
+  /** titik bidik lengan (melayang di atas meja / di atas tombol) */
+  aim: { x: 1.6, y: 0.75, z: 0.5 } as V3,
+  /** titik kursor di permukaan (untuk cincin penanda) */
+  hit: { x: 1.6, y: 0, z: 0.5 } as V3,
+  /** id tombol 3D di bawah kursor */
+  hoverKey: null as string | null,
+  /** bertambah setiap kursor bergerak di atas meja */
+  moves: 0,
+  /** tombol yang sedang ditekan lengan dan detik sejak mulai menekan */
+  pressing: { id: null as string | null, t: 0 },
+  /** apakah lengan sedang tidur (untuk cincin & Zzz) */
+  sleeping: false,
+  /** detik sejak kursor terakhir bergerak */
+  still: 0,
+};
+
+/** Batas area kursor di meja (PRD § Robotic arm). */
+export const REACH = { xMin: -3.3, xMax: 3.3, zMin: -0.5, zMax: 2.0, hover: 0.75 } as const;

@@ -1,0 +1,138 @@
+/* Lapisan UI di atas scene meja (diadaptasi dari prototipe). */
+.stage {
+  position: fixed !important;
+  inset: 0;
+  touch-action: none;
+  cursor: none;
+}
+
+.stage-fallback {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 70%, #1a1b1f, var(--void) 70%);
+}
+
+.top {
+  position: fixed;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.brand {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.brand span {
+  display: block;
+  font: var(--fs-meta) var(--mono);
+  color: var(--dim);
+  margin-top: 4px;
+}
+
+.chip {
+  font: var(--fs-meta) var(--mono);
+  color: var(--soft);
+  background: rgba(20, 21, 24, 0.6);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  backdrop-filter: blur(8px);
+}
+
+.chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor;
+  transition: background 0.4s;
+}
+
+.bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  padding: 0 12px;
+  z-index: 4;
+}
+
+.keys {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.keys button {
+  font-size: 17px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(20, 21, 24, 0.55);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.2s;
+}
+
+.keys button:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.keys button[aria-current="true"] {
+  color: var(--acc);
+}
+
+.hint {
+  font: var(--fs-meta) var(--mono);
+  color: var(--dim);
+  text-align: center;
+  margin: 0;
+}
+
+.hint-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .hint-fine {
+    display: none;
+  }
+  .hint-touch {
+    display: inline;
+  }
+}
+
+@media (max-width: 760px) {
+  .brand {
+    font-size: 19px;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

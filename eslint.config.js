@@ -15,4 +15,10 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
     },
   },
+  {
+    // Scene 3D sengaja mengubah objek three.js di useFrame (pola resmi R3F, tanpa
+    // render ulang). Aturan React Compiler ini tidak cocok untuk pola itu.
+    files: ["src/scene/**/*.{ts,tsx}"],
+    rules: { "react-hooks/immutability": "off" },
+  },
 );
