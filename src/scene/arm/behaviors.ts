@@ -8,6 +8,9 @@ export type ArmState = "follow" | "press" | "bye" | "idle" | "sleep" | "wake";
 
 export type KeyTarget = { id: string; label: string; x: number; z: number };
 
+/** posisi PCB di meja (sasaran animasi "checking the solder") */
+export const PCB_SPOT = { x: -1.5, z: -0.2 } as const;
+
 /** tinggi permukaan atas keycap */
 export const KEY_TOP = 0.47;
 /** batas waktu (detik) */
@@ -104,7 +107,11 @@ export const IDLE_ANIMS: readonly IdleAnim[] = [
     name: "checking the solder",
     dur: 4.5,
     f: (t, A) => ({
-      goal: { x: -1.75 + Math.sin(t * 1.5) * 0.25 * A, y: 0.55 + Math.sin(t * 3) * 0.08, z: 0.35 },
+      goal: {
+        x: PCB_SPOT.x + Math.sin(t * 1.5) * 0.25 * A,
+        y: 0.55 + Math.sin(t * 3) * 0.08,
+        z: PCB_SPOT.z,
+      },
       pitch: 0.25,
       twist: Math.sin(t * 2) * 0.5 * A,
       grip: 0.2,

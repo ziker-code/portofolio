@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { MAT } from "./materials";
 import { LedDisplay } from "./props/LedDisplay";
+import { Multimeter } from "./props/Multimeter";
 import { SolderStation } from "./props/SolderStation";
 import { LooseScrewdrivers, Organizer, Pcb, ScatteredHardware } from "./props/Tools";
 import { cuttingPadTexture } from "./textures";
@@ -85,6 +86,7 @@ function DeskContents() {
         <CuttingPad />
         <SolderStation />
         <Pcb />
+        <Multimeter />
         <Organizer />
         <LooseScrewdrivers />
         <ScatteredHardware />

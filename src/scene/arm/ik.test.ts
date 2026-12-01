@@ -13,7 +13,7 @@ describe("solveIK", () => {
     { x: 2.4, y: 0.41, z: 1.25 }, // menekan tombol kontak
     { x: 1.6, y: 2.5, z: 0.5 }, // melambai
     { x: 0, y: 2.9, z: 0.4 }, // ngulet
-    { x: -1.75, y: 0.55, z: 0.35 }, // ngecek solderan
+    { x: -1.5, y: 0.55, z: -0.2 }, // ngecek solderan
     { x: 0.9, y: 0.25, z: -0.2 }, // tidur
   );
 

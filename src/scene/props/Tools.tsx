@@ -1,7 +1,9 @@
 import { Instance, Instances } from "@react-three/drei";
 import { useMemo } from "react";
 import * as THREE from "three";
-import { MAT, handleMat } from "../materials";
+import { useFrame } from "@react-three/fiber";
+import { PCB_SPOT } from "../arm/behaviors";
+import { MAT, glowMat, handleMat } from "../materials";
 import { seeded } from "../util";
 import { usePropsModel } from "./propsModel";
 
@@ -220,19 +222,38 @@ export function Organizer() {
 
 /* ---------- PCB kecil ---------- */
 
-export const PCB_POS = { x: -1.75, z: 0.35 };
+// di area terbuka depan dudukan solder, tidak tertutup baris keycap dari sudut kamera
+const PCB_POS = PCB_SPOT;
+const PCB_SCALE = 1.3;
+const PCB_ROT = 0.25;
+
+/** LED kecil di PCB yang berkedip seperti papan yang sedang menyala. */
+function PcbLed() {
+  const mat = useMemo(() => glowMat("#4dff7a", 4), []);
+  useFrame(({ clock }) => {
+    const on = Math.sin(clock.elapsedTime * 4.2) > 0;
+    mat.color.set("#4dff7a").multiplyScalar(on ? 4 : 0.2);
+  });
+  return (
+    <mesh material={mat} position={[0.38, 0.03, -0.2]}>
+      <boxGeometry args={[0.04, 0.02, 0.03]} />
+    </mesh>
+  );
+}
 
 export function Pcb() {
   const model = usePropsModel();
   const pcb = useMemo(() => model?.get("pcb"), [model]);
   if (pcb)
     return (
-      <group position={[PCB_POS.x, 0.035, PCB_POS.z]} rotation-y={0.35}>
+      <group position={[PCB_POS.x, 0.035, PCB_POS.z]} rotation-y={PCB_ROT} scale={PCB_SCALE}>
         <primitive object={pcb} />
+        <PcbLed />
       </group>
     );
   return (
-    <group position={[PCB_POS.x, 0.035, PCB_POS.z]} rotation-y={0.35}>
+    <group position={[PCB_POS.x, 0.035, PCB_POS.z]} rotation-y={PCB_ROT} scale={PCB_SCALE}>
+      <PcbLed />
       <mesh material={MAT.pcb}>
         <boxGeometry args={[1.05, 0.035, 0.7]} />
       </mesh>

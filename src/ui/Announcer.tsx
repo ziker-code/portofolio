@@ -6,7 +6,7 @@ import { useWorld } from "~/store/useWorld";
 /**
  * Pengumuman sopan untuk pembaca layar. Hanya kejadian penting yang diumumkan
  * (halaman terbuka, kembali ke meja, lengan menekan/tidur), bukan setiap animasi
- * idle yang tampil di chip status.
+ * idle.
  */
 export default function Announcer() {
   const { pathname } = useLocation();

@@ -79,27 +79,6 @@
   margin-top: 4px;
 }
 
-.chip {
-  font: var(--fs-meta) var(--mono);
-  color: var(--soft);
-  background: rgba(20, 21, 24, 0.6);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 7px 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  backdrop-filter: blur(8px);
-}
-
-.chip i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  box-shadow: 0 0 8px currentColor;
-  transition: background 0.4s;
-}
-
 .bottom {
   position: fixed;
   left: 0;

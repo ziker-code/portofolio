@@ -103,15 +103,22 @@ export function drawKeyLabel(g: CanvasRenderingContext2D, w: number, h: number, 
 }
 
 /** Layar solder station "350°". */
+/** Gambar layar suhu solder station: angka besar + label kecil SET. */
+export function drawStationDisplay(g: CanvasRenderingContext2D, temp: number) {
+  g.fillStyle = "#050605";
+  g.fillRect(0, 0, 256, 110);
+  g.fillStyle = "#ff7a2f";
+  g.font = '700 64px "JetBrains Mono Variable", monospace';
+  g.textBaseline = "middle";
+  g.fillText(`${Math.round(temp)}°`, 14, 60);
+  g.font = '600 18px "JetBrains Mono Variable", monospace';
+  g.fillStyle = "rgba(255,122,47,0.65)";
+  g.fillText("SET 350", 174, 30);
+  g.fillText("°C", 210, 84);
+}
+
 export const stationDisplayTexture = () =>
-  canvasTexture(256, 110, (g) => {
-    g.fillStyle = "#0b0d0c";
-    g.fillRect(0, 0, 256, 110);
-    g.fillStyle = "#ff7a2f";
-    g.font = '700 70px "JetBrains Mono Variable", monospace';
-    g.textBaseline = "middle";
-    g.fillText("350°", 18, 58);
-  });
+  canvasTexture(256, 110, (g) => drawStationDisplay(g, 350));
 
 /** Huruf "z" untuk lengan yang tidur. */
 export const zTexture = () =>

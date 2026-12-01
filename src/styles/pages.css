@@ -4,14 +4,12 @@ body {
   overflow: hidden;
 }
 
-/* halaman terbuka: tombol bawah dan chip status disembunyikan */
+/* halaman terbuka: tombol bawah disembunyikan */
 .top,
-.bottom,
-.chip {
+.bottom {
   transition: opacity 0.4s;
 }
-.far .bottom,
-.far .chip {
+.far .bottom {
   opacity: 0;
   pointer-events: none;
 }

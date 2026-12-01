@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { MAT, glowMat } from "../materials";
-import { dotTexture, stationDisplayTexture } from "../textures";
+import { dotTexture, drawStationDisplay, stationDisplayTexture } from "../textures";
 import { usePropsModel } from "./propsModel";
 
 class Helix extends THREE.Curve<THREE.Vector3> {
@@ -64,6 +64,7 @@ function Smoke({ origin }: { origin: THREE.Vector3 }) {
 export function SolderStation() {
   const display = useMemo(() => stationDisplayTexture(), []);
   const ledGreen = useMemo(() => glowMat("#5cff8a", 4), []);
+  const live = useLive(display);
   const station = useRef<THREE.Group>(null!);
   const iron = useRef<THREE.Group>(null);
   const cable = useRef<THREE.Mesh>(null!);
@@ -104,9 +105,15 @@ export function SolderStation() {
       {/* station */}
       <group ref={station} position={[-3.25, 0, -1.1]} rotation-y={0.25}>
         {m && <primitive object={m.station} />}
-        <mesh position={[-0.2, 0.3, 0.428]}>
+        {/* layar & LED di depan panel model (panel berakhir di z 0,435) */}
+        <mesh position={[-0.2, 0.3, 0.438]} material={live.screen}>
           <planeGeometry args={[0.5, 0.2]} />
-          <meshBasicMaterial map={display} toneMapped={false} />
+        </mesh>
+        <mesh material={ledGreen} position={[0.3, 0.12, 0.443]}>
+          <sphereGeometry args={[0.026, 14, 10]} />
+        </mesh>
+        <mesh material={live.heater} position={[0.4, 0.12, 0.443]}>
+          <sphereGeometry args={[0.026, 14, 10]} />
         </mesh>
         {!m && <StationPrimitive ledGreen={ledGreen} />}
       </group>
@@ -120,13 +127,54 @@ export function SolderStation() {
       </mesh>
 
       {/* gulungan timah */}
-      <group position={[-1.75, 0, -0.55]}>
+      <group position={[-1.25, 0, -0.95]}>
         {m ? <primitive object={m.spool} /> : <SpoolPrimitive />}
       </group>
 
       <Smoke origin={tip} />
+      {/* ujung solder panas berpendar */}
+      <mesh material={live.tipGlow} position={tip}>
+        <sphereGeometry args={[0.022, 12, 10]} />
+      </mesh>
     </>
   );
+}
+
+/**
+ * Membuat station terlihat hidup: suhu naik-turun di sekitar 350°, LED pemanas
+ * berkedip saat elemen sedang memanaskan, ujung solder berpendar.
+ */
+function useLive(display: THREE.CanvasTexture) {
+  const mats = useMemo(() => {
+    const screen = new THREE.MeshBasicMaterial({ map: display, toneMapped: false });
+    // piksel menyala melewati ambang bloom, latar hitam tetap hitam
+    screen.color.setScalar(2.4);
+    return {
+      screen,
+      heater: glowMat("#ff5a1f", 4),
+      tipGlow: glowMat("#ff8a3a", 2.5),
+    };
+  }, [display]);
+  const state = useRef({ acc: 0, shown: 350 });
+
+  useFrame(({ clock }, delta) => {
+    const t = clock.elapsedTime;
+    // siklus pemanas ±6 detik: suhu turun pelan lalu dipanaskan kembali
+    const phase = (t % 6) / 6;
+    const heating = phase > 0.55;
+    const temp = 350 + Math.sin(phase * Math.PI * 2) * 2.4;
+    mats.heater.color.set("#ff5a1f").multiplyScalar(heating && Math.sin(t * 9) > -0.2 ? 4 : 0.15);
+    mats.tipGlow.color.set("#ff8a3a").multiplyScalar(2 + Math.sin(t * 2.3) * 0.5);
+    const s = state.current;
+    s.acc += delta;
+    if (s.acc > 0.6 && Math.round(temp) !== s.shown) {
+      s.acc = 0;
+      s.shown = Math.round(temp);
+      drawStationDisplay(display.image.getContext("2d")!, temp);
+      display.needsUpdate = true;
+    }
+  });
+  return mats;
 }
 
 function StationPrimitive({ ledGreen }: { ledGreen: THREE.Material }) {
