@@ -36,30 +36,30 @@ export const site = {
   hint: "gerakkan kursor · klik tombol di meja · diam 3 detik untuk lihat tingkahnya",
   hintTouch: "ketuk meja · ketuk tombol · diam sebentar untuk lihat tingkahnya",
 
-  /** TODO(ziker): ganti dengan email yang ingin ditampilkan publik */
-  email: "email@contoh.com",
+  /** email publik di halaman kontak */
+  email: "zikrabaer@gmail.com",
   socials: [{ label: "github", href: "https://github.com/ziker-code" }] as Link[],
 
   /**
-   * TODO(ziker): alamat situs yang tayang, tanpa garis miring di akhir
-   * (mis. "https://portofolio.namaakun.workers.dev" atau domain sendiri).
-   * Dipakai untuk preview tautan (gambar OG), canonical, dan sitemap.xml.
+   * Alamat situs yang tayang, tanpa garis miring di akhir (ganti bila memakai domain
+   * sendiri). Dipakai untuk preview tautan (gambar OG), canonical, dan sitemap.xml.
    */
-  url: "",
+  url: "https://portofolio.zikrabaer.workers.dev",
 
   /**
-   * TODO(ziker): access key Web3Forms (https://web3forms.com, gratis). Key ini memang
-   * dirancang untuk ditaruh di kode situs; pesan dikirim ke email saat mendaftar.
-   * Selama kosong, form menampilkan email di atas sebagai cadangan.
+   * Access key Web3Forms (https://web3forms.com, gratis). Key ini memang dirancang
+   * untuk ditaruh di kode situs; pesan dikirim ke email yang didaftarkan di sana.
+   * Bila kosong, form menampilkan email di atas sebagai cadangan.
    */
-  formAccessKey: "",
+  formAccessKey: "c37958be-cbda-4500-be57-7f312c265bd7",
 
   /** Opsional: token Cloudflare Web Analytics (tanpa cookie). Kosong = tidak aktif. */
   analyticsToken: "",
 };
 
 /** Alamat absolut untuk sebuah path, atau null bila site.url belum diisi. */
-export const absoluteUrl = (path: string) => (site.url ? `${site.url}${path}` : null);
+export const absoluteUrl = (path: string) =>
+  site.url ? `${site.url.replace(/\/+$/, "")}${path}` : null;
 
 /** Isi halaman /home. */
 export const home = {
