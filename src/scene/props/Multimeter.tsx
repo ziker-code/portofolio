@@ -43,10 +43,10 @@ function drawLcd(g: CanvasRenderingContext2D, value: number) {
   g.fillText(value.toFixed(2), 200, 70);
   g.font = '700 26px "JetBrains Mono Variable", monospace';
   g.textAlign = "left";
-  g.fillText("V", 208, 84);
+  g.fillText("v", 208, 84);
   g.font = '600 15px "JetBrains Mono Variable", monospace';
-  g.fillText("DC", 14, 22);
-  g.fillText("AUTO", 54, 22);
+  g.fillText("dc", 14, 22);
+  g.fillText("auto", 54, 22);
 }
 
 /** Satu probe: gagang berwarna, pelindung jari, ujung logam. Arah sumbu +y. */

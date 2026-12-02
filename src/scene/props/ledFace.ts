@@ -103,7 +103,7 @@ function digit(g: CanvasRenderingContext2D, d: number, x: number, y: number, w: 
   g.restore();
 }
 
-const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 function drawClock(g: CanvasRenderingContext2D, W: number, H: number, now: Date) {
   const hh = now.getHours();

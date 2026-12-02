@@ -16,6 +16,14 @@ body {
   color: var(--ink);
   font: var(--fs-body) / 1.6 var(--serif);
   -webkit-font-smoothing: antialiased;
+  /* gaya santai: semua teks tampil huruf kecil (isi file konten tetap normal) */
+  text-transform: lowercase;
+}
+
+/* isian form tampil apa adanya seperti yang diketik pengunjung */
+input,
+textarea {
+  text-transform: none;
 }
 
 button,

@@ -17,7 +17,9 @@ export function pageMeta({
   description?: string;
   path?: string;
 }): MetaDescriptor[] {
-  const desc = description ?? site.description;
+  // gaya santai: judul dan deskripsi huruf kecil, termasuk di preview link
+  title = title.toLowerCase();
+  const desc = (description ?? site.description).toLowerCase();
   // satu bentuk URL tanpa garis miring di akhir (sama dengan sitemap.xml)
   const clean = path ? path.replace(/\/+$/, "") || "/" : null;
   const url = clean ? absoluteUrl(clean) : null;
@@ -45,7 +47,7 @@ export function pageMeta({
       { property: "og:image:type", content: "image/jpeg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Ziker's 3D workbench with a robot arm" },
+      { property: "og:image:alt", content: "ziker's 3d workbench with a robot arm" },
       { name: "twitter:image", content: image },
     );
   }

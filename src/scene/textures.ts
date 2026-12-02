@@ -113,8 +113,8 @@ export function drawStationDisplay(g: CanvasRenderingContext2D, temp: number) {
   g.fillText(`${Math.round(temp)}°`, 14, 60);
   g.font = '600 18px "JetBrains Mono Variable", monospace';
   g.fillStyle = "rgba(255,122,47,0.65)";
-  g.fillText("SET 350", 174, 30);
-  g.fillText("°C", 210, 84);
+  g.fillText("set 350", 174, 30);
+  g.fillText("°c", 210, 84);
 }
 
 export const stationDisplayTexture = () =>
