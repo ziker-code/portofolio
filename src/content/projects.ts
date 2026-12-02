@@ -8,7 +8,10 @@
  */
 
 export type Media =
-  | { type: "image" | "video"; src: string; alt: string }
+  /** `thumb`: versi kecil (800×500) untuk kartu di halaman projects */
+  | { type: "image"; src: string; thumb?: string; alt: string }
+  /** video tanpa suara; `poster` tampil sebelum video dimuat */
+  | { type: "video"; src: string; poster: string; alt: string }
   | { type: "illustration"; icon: IconName; alt: string };
 
 export type Project = {
@@ -55,7 +58,12 @@ export const PROJECTS: Project[] = [
     tags: ["ROS2", "MAVROS2", "Pixhawk", "Raspberry Pi 5", "Hailo-8"],
     role: "Electrical & software division",
     year: "2026",
-    cover: { type: "illustration", icon: "drone", alt: "Line drawing of a quadcopter drone" },
+    cover: {
+      type: "image",
+      src: "/media/projects/yugenx.webp",
+      thumb: "/media/projects/yugenx-card.webp",
+      alt: "The YugenX VTOL drone, with orange arms and a white body, on a tiled floor",
+    },
     featured: true,
   },
   {
@@ -67,7 +75,12 @@ export const PROJECTS: Project[] = [
     tags: ["Python", "ArUco", "pose estimation"],
     role: "Software",
     year: "2026",
-    cover: { type: "illustration", icon: "marker", alt: "Line drawing of an ArUco marker" },
+    cover: {
+      type: "video",
+      src: "/media/projects/aruco-vision.mp4",
+      poster: "/media/projects/aruco-vision-poster.webp",
+      alt: "ArUco Vision stream detecting markers and showing their IDs and XYZ positions",
+    },
     featured: true,
   },
   {
@@ -79,7 +92,12 @@ export const PROJECTS: Project[] = [
     tags: ["Next.js", "Supabase", "Vercel"],
     role: "Developer",
     year: "2026",
-    cover: { type: "illustration", icon: "web", alt: "Line drawing of a browser window" },
+    cover: {
+      type: "image",
+      src: "/media/projects/tsa-ipb-website.webp",
+      thumb: "/media/projects/tsa-ipb-website-card.webp",
+      alt: "Home page of the TSA IPB website with a group photo of the members",
+    },
     links: [
       { label: "live site", href: "https://tsaipb.vercel.app" },
       { label: "github", href: "https://github.com/ziker-code/tsaipb" },
@@ -106,7 +124,12 @@ export const PROJECTS: Project[] = [
     tags: ["Expo", "React Native Web", "Supabase", "PWA"],
     role: "Developer",
     year: "2026",
-    cover: { type: "illustration", icon: "fish", alt: "Line drawing of a fish and a pulse line" },
+    cover: {
+      type: "image",
+      src: "/media/projects/fisherchain-id.webp",
+      thumb: "/media/projects/fisherchain-id-card.webp",
+      alt: "Fisherchain.id welcome screen on a phone",
+    },
     links: [
       { label: "live app", href: "https://fisherchain-app.vercel.app" },
       { label: "github", href: "https://github.com/ziker-code/fisherchain-app" },
@@ -121,7 +144,12 @@ export const PROJECTS: Project[] = [
     tags: ["React", "TypeScript", "Supabase", "PWA"],
     role: "Frontend developer",
     year: "2026",
-    cover: { type: "illustration", icon: "chart", alt: "Line drawing of a rising bar chart" },
+    cover: {
+      type: "image",
+      src: "/media/projects/artanaya.webp",
+      thumb: "/media/projects/artanaya-card.webp",
+      alt: "Artanaya sign-in screen",
+    },
     links: [
       { label: "live app", href: "https://artanaya.vercel.app" },
       { label: "github", href: "https://github.com/ziker-code/artanaya" },
@@ -137,9 +165,10 @@ export const PROJECTS: Project[] = [
     role: "Solo project",
     year: "2026",
     cover: {
-      type: "illustration",
-      icon: "sheet",
-      alt: "Line drawing of a spreadsheet and an arrow",
+      type: "image",
+      src: "/media/projects/autoconvert.webp",
+      thumb: "/media/projects/autoconvert-card.webp",
+      alt: "AutoConvert Logbook website with download links",
     },
     links: [
       { label: "website", href: "https://autoconvert-ipb.vercel.app" },
@@ -149,12 +178,17 @@ export const PROJECTS: Project[] = [
   {
     slug: "releaf",
     title: "releaf",
-    summary: "My first website: a marketplace for eco-friendly and sustainable products.",
+    summary: "My first website: an online shop for eco-friendly notebooks made from real leaves.",
     category: "web",
     tags: ["React", "Vite", "Tailwind CSS"],
     role: "Solo project",
     year: "2025",
-    cover: { type: "illustration", icon: "leaf", alt: "Line drawing of a leaf" },
+    cover: {
+      type: "image",
+      src: "/media/projects/releaf.webp",
+      thumb: "/media/projects/releaf-card.webp",
+      alt: "Releaf home page with a notebook made from a leaf",
+    },
     links: [{ label: "github", href: "https://github.com/ziker-code/releaf-website" }],
   },
 ];

@@ -18,3 +18,6 @@ reference/*.jpg
 
 # model mentah dari Blender (hasil akhir ada di public/models)
 tools/blender/out/
+
+# file media asli (MOV/HEIC dari HP); versi web ada di public/media/projects
+media-src/

@@ -17,7 +17,7 @@ export default function Projects() {
         {orderedProjects().map((p, i) => (
           <article key={p.slug} className="card r" style={rise(i + 2)}>
             <Link to={`/projects/${p.slug}`} className="card-link">
-              <Media media={p.cover} priority={i < 2} />
+              <Media media={p.cover} priority={i < 2} variant="card" />
               <h2>{p.title}</h2>
             </Link>
             <p>{p.summary}</p>

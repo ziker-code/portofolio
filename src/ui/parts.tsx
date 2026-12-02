@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 import { ICONS, type Media as MediaT } from "~/content/projects";
 
 /** Ikon mata kecil di samping judul halaman. */
@@ -30,8 +30,62 @@ export function PageTitle({ children, lead }: { children: ReactNode; lead?: Reac
   );
 }
 
-/** Media proyek: foto, video loop tanpa suara, atau ilustrasi garis sementara. */
-export function Media({ media, priority = false }: { media: MediaT; priority?: boolean }) {
+/**
+ * Video tanpa suara yang hanya diputar saat terlihat di layar (hemat data & baterai).
+ * Belum diunduh sampai pertama kali terlihat; poster tampil sebelumnya. Saat
+ * prefers-reduced-motion aktif, video tidak berputar sendiri dan diberi kontrol.
+ */
+function LazyVideo({ src, poster, alt }: { src: string; poster: string; alt: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const reduced = useSyncExternalStore(
+    noopSubscribe,
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false,
+  );
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || reduced) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e?.isIntersecting) v.play().catch(() => {});
+        else v.pause();
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, [reduced]);
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      aria-label={alt}
+      muted
+      loop
+      playsInline
+      preload="none"
+      controls={reduced}
+    />
+  );
+}
+const noopSubscribe = () => () => {};
+
+/**
+ * Media proyek: foto (versi kecil `thumb` untuk kartu), video loop tanpa suara, atau
+ * ilustrasi garis sementara.
+ */
+export function Media({
+  media,
+  priority = false,
+  variant = "full",
+}: {
+  media: MediaT;
+  priority?: boolean;
+  variant?: "card" | "full";
+}) {
   if (media.type === "illustration") {
     return (
       <div className="media media-art">
@@ -48,21 +102,21 @@ export function Media({ media, priority = false }: { media: MediaT; priority?: b
   if (media.type === "video") {
     return (
       <div className="media">
-        <video
-          src={media.src}
-          aria-label={media.alt}
-          muted
-          loop
-          playsInline
-          autoPlay
-          preload="none"
-        />
+        <LazyVideo src={media.src} poster={media.poster} alt={media.alt} />
       </div>
     );
   }
+  const src = variant === "card" && media.thumb ? media.thumb : media.src;
   return (
     <div className="media">
-      <img src={media.src} alt={media.alt} loading={priority ? "eager" : "lazy"} decoding="async" />
+      <img
+        src={src}
+        alt={media.alt}
+        width={variant === "card" ? 800 : 1440}
+        height={variant === "card" ? 500 : 900}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+      />
     </div>
   );
 }
